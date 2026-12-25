@@ -45,17 +45,17 @@ export default function Sheet() {
 	const [search, setSearch] = useState("");
 	const [allTopics, setAllTopics] = useState([]);
 
-	const formattedCompanyName = useMemo(() => {
-		return companyName
-			.replace(/-/g, " ")
-			.replace(/_/g, " ")
-			.replace(/\b\w/g, (c) => c.toUpperCase());
-	}, [companyName]);
+	const [displayName, setDisplayName] = useState(
+		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+	);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
-		window.document.title = `${formattedCompanyName} Questions Sheet | NextLeet`;
 	}, []);
+
+	useEffect(() => {
+		window.document.title = `${displayName} Questions Sheet | NextLeet`;
+	}, [displayName]);
 
 	const filter = useMemo(
 		() => ({
@@ -73,7 +73,8 @@ export default function Sheet() {
 	const fetchQuestions = () => {
 		setLoading(true);
 		getCompanySheet(companyName, filter)
-			.then(async ({ questions, topics }) => {
+			.then(async ({ companyName, questions, topics }) => {
+				setDisplayName(companyName);
 				setQuestions(questions);
 				setAllTopics(topics);
 				const done = await getAllDoneQuestions();
@@ -132,6 +133,7 @@ export default function Sheet() {
 			{/* heading */}
 			<Header
 				companyName={companyName}
+				displayName={displayName}
 				totalQuestions={questions.length}
 				completedQuestions={completedQuestions.length}
 				search={search}
@@ -236,6 +238,7 @@ export default function Sheet() {
 }
 function Header({
 	companyName = "google",
+	displayName,
 	totalQuestions = 0,
 	completedQuestions = 0,
 	questions = [],
@@ -317,10 +320,7 @@ function Header({
 				/>
 				<div className="flex flex-col justify-center">
 					<span className="text-gray-300 text-lg md:text-2xl font-semibold">
-						{companyName
-							.replace(/-/g, " ")
-							.replace(/_/g, " ")
-							.replace(/\b\w/g, (c) => c.toUpperCase())}
+						{displayName}
 					</span>
 					<span className="text-gray-400 text-base md:text-lg">
 						{Math.round(totalQuestions)} Problems

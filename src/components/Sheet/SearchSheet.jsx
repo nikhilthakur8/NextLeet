@@ -165,12 +165,9 @@ function CompanySearchBox({ favoriteCompanies, addInFavorite }) {
 				) : filteredCompanies.length > 0 ? (
 					filteredCompanies.map((company) => (
 						<Link
-							key={company.$id}
+							key={company.slug}
 							className="bg-gradient-to-l  from-gray-950 from-5% via-75%  via-gray-900 to-gray-950 px-10 py-5 rounded-md flex flex-row item-center justify-start hover:shadow-md shadow-gray-900 border border-gray-800 hover:border-gray-500 cursor-pointer  transform duration-300  gap-5 relative"
-							to={`/sheet/${company.name
-								.split(" ")
-								.join("-")
-								.toLowerCase()}`}
+							to={`/sheet/${company.slug}`}
 						>
 							<img
 								src={`https://img.logo.dev/${company.website}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`}
