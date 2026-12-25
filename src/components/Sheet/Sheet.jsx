@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getCompanySheet } from "../../api/sheet";
+import { getCompanyBySlug, getCompanySheet } from "../../api/sheet";
 import { Question } from "./Question";
 import * as XLSX from "xlsx";
 import { Loading } from "../Loading";
@@ -45,9 +45,14 @@ export default function Sheet() {
 	const [search, setSearch] = useState("");
 	const [allTopics, setAllTopics] = useState([]);
 
-	const [displayName, setDisplayName] = useState(
-		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-	);
+	const [company, setCompany] = useState(null);
+	const displayName =
+		company?.name ||
+		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+	useEffect(() => {
+		getCompanyBySlug(companyName).then(setCompany);
+	}, [companyName]);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
@@ -73,8 +78,7 @@ export default function Sheet() {
 	const fetchQuestions = () => {
 		setLoading(true);
 		getCompanySheet(companyName, filter)
-			.then(async ({ companyName, questions, topics }) => {
-				setDisplayName(companyName);
+			.then(async ({ questions, topics }) => {
 				setQuestions(questions);
 				setAllTopics(topics);
 				const done = await getAllDoneQuestions();
@@ -134,6 +138,7 @@ export default function Sheet() {
 			<Header
 				companyName={companyName}
 				displayName={displayName}
+				website={company?.website}
 				totalQuestions={questions.length}
 				completedQuestions={completedQuestions.length}
 				search={search}
@@ -239,6 +244,7 @@ export default function Sheet() {
 function Header({
 	companyName = "google",
 	displayName,
+	website,
 	totalQuestions = 0,
 	completedQuestions = 0,
 	questions = [],
@@ -311,11 +317,10 @@ function Header({
 			</div>
 			<div className="flex flex-row items-center gap-5">
 				<img
-					src={`https://img.logo.dev/${companyName
-						.split(" ")
-						.join("")
-						.split(".")
-						.join("")}.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`}
+					src={
+						website &&
+						`https://img.logo.dev/${website}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`
+					}
 					className="h-16 w-16 md:w-20 md:h-20 inline-block mr-2 rounded-xl"
 					alt=""
 				/>
