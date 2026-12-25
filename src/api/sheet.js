@@ -19,6 +19,11 @@ export const getCompanySheet = async (companySlug, filter) => {
 	return data.data;
 };
 
+export const getCompanyBySlug = async (slug) => {
+	const { data } = await api.get(`/api/company/${encodeURIComponent(slug)}`);
+	return data.data;
+};
+
 export const getCompaniesByQuestionSlug = async (titleSlug) => {
 	const { data } = await api.get(`/api/question/companies/${titleSlug}`);
 	if (!data.data.length) throw new Error("Company tag not found");
