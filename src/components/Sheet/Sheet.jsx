@@ -80,7 +80,7 @@ export default function Sheet() {
 				const done = await getAllDoneQuestions();
 				setCompletedQuestions(
 					questions
-						.map(({ titleSlug }) => titleSlug)
+						.map(({ questionId }) => questionId.titleSlug)
 						.filter((titleSlug) => done.includes(titleSlug))
 				);
 			})
@@ -94,7 +94,7 @@ export default function Sheet() {
 	}, [companyName, searchParams]);
 
 	const filteredQuestion = questions.filter(
-		({ title, frontendId }) =>
+		({ questionId: { title, questionFrontendId: frontendId } }) =>
 			title.toLowerCase().includes(search.toLowerCase()) ||
 			String(frontendId).toLowerCase().includes(search.toLowerCase())
 	);
@@ -207,7 +207,7 @@ export default function Sheet() {
 								{filteredQuestion.length > 0 ? (
 									filteredQuestion.map((question, idx) => (
 										<Question
-											key={question.titleSlug}
+											key={question.questionId.titleSlug}
 											question={question}
 											isTopicVisible={isTopicVisible}
 											idx={idx + 1}
@@ -215,7 +215,7 @@ export default function Sheet() {
 												setCompletedQuestions
 											}
 											isDone={completedQuestions.includes(
-												question.titleSlug
+												question.questionId.titleSlug
 											)}
 											handleOpenNotesDialog={
 												handleOpenNotesDialog
@@ -265,7 +265,8 @@ function Header({
 												companyName
 													.slice(1)
 													.toLowerCase()
-											}-Sheet.xlsx`
+											}-Sheet.xlsx`,
+											displayName
 										)
 									}
 								>
@@ -426,30 +427,29 @@ export const NotesDialog = ({
 	);
 };
 
-const handleSheetDownload = (questions, fileName = "questions.xlsx") => {
+const handleSheetDownload = (questions, fileName, companyName) => {
 	if (!Array.isArray(questions) || questions.length === 0) return;
 
 	const workbook = XLSX.utils.book_new();
 
 	// Loop through each question to build rows
-	const rows = questions.map((q) => {
-		const link = q.isPaid
+	const rows = questions.map(({ questionId: q, timeframes }) => {
+		const link = q.isPaidOnly
 			? "https://code.nextleet.com/problem/binary-tree-upside-down"
 			: `https://leetcode.com/problems/${q.titleSlug}`;
 
 		return {
-			"LeetCode Question Number": q.frontendId,
+			"LeetCode Question Number": q.questionFrontendId,
 			Title: q.title,
 			"Title Slug": { f: `HYPERLINK("${link}","${q.titleSlug}")` },
 			Difficulty: q.difficulty,
-			"AC Rate": q.acRate,
-			Topics: q.topics?.join(", ") || "",
-			Timeframe: q.timeframe?.join(", ") || "",
+			"AC Rate": parseFloat(q.stats.acRate),
+			Topics: q.topicTags.map(({ name }) => name).join(", "),
+			Timeframe: timeframes.join(", "),
 		};
 	});
 
 	// Prepend company name header
-	const companyName = questions[0]?.companyName || "Company";
 	const headerRow = [{ "LeetCode Question Number": companyName }];
 
 	const worksheetData = [...headerRow, ...rows];

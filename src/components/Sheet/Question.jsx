@@ -5,26 +5,12 @@ import { addDoneQuestion } from "../../IndexedStorage/config";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-const getDifficultyLabel = (difficulty) => {
-	if (difficulty === 0) return "Easy";
-	if (difficulty === 1) return "Med.";
-	if (difficulty === 2) return "Hard";
-	return "Unknown";
+const difficultyLabel = { Easy: "Easy", Medium: "Med.", Hard: "Hard" };
+const difficultyColor = {
+	Easy: "text-green-500",
+	Medium: "text-yellow-500",
+	Hard: "text-red-500",
 };
-
-function calculateWeightedFrequency(freq) {
-	const weights = [1.0, 0.7, 0.4, 0.2, 0.1];
-
-	const weightedScore = freq.reduce((sum, value, i) => {
-		return sum + value * weights[i];
-	}, 0);
-
-	const maxScore = 100 * weights.reduce((a, b) => a + b, 0); // = 240
-
-	const normalized = (weightedScore / maxScore) * 100;
-
-	return Math.round(normalized); // returns 0 to 100
-}
 
 const getTimeFrameLabel = (timeframe) => {
 	if (timeframe === "thirtyDays") return "within 30 Days";
@@ -43,12 +29,7 @@ export const Question = React.memo(
 		handleOpenNotesDialog,
 		notesMap,
 	}) => {
-		const colorMap = [
-			"text-green-500",
-			"text-green-500",
-			"text-yellow-500",
-			"text-red-500",
-		];
+		const details = question.questionId;
 
 		return (
 			<div
@@ -61,9 +42,9 @@ export const Question = React.memo(
 					<a
 						className=" font-semibold w-full  text-sky-500"
 						href={
-							question.isPaid
-								? `https://code.nextleet.com/problem/${question.titleSlug}/`
-								: `https://leetcode.com/problems/${question.titleSlug}`
+							details.isPaidOnly
+								? `https://code.nextleet.com/problem/${details.titleSlug}/`
+								: `https://leetcode.com/problems/${details.titleSlug}`
 						}
 						target="_blank"
 						rel="noopener noreferrer"
@@ -73,9 +54,9 @@ export const Question = React.memo(
 								<TooltipTrigger asChild>
 									<div className="font-semibold w-full flex gap-2 items-center text-sky-500 relative">
 										<p className="shrink-0">
-											{question.frontendId || 0} .
+											{details.questionFrontendId || 0} .
 										</p>
-										<span>{question.title}</span>
+										<span>{details.title}</span>
 									</div>
 								</TooltipTrigger>
 
@@ -86,7 +67,7 @@ export const Question = React.memo(
 									tooltipClassName="fill-gray-900"
 								>
 									<span className="">Last Asked :</span>
-									{question.timeframe.map((freq, idx) => (
+									{question.timeframes.map((freq, idx) => (
 										<span
 											key={idx}
 											className="text-gray-400"
@@ -100,41 +81,38 @@ export const Question = React.memo(
 					</a>
 					{isTopicVisible && (
 						<div className="hidden flex-wrap gap-2 shrink-0 lg:flex">
-							{question.topics.map(
-								(topic, idx) =>
-									topic.length > 0 && (
-										<span
-											key={idx}
-											className={`border border-neutral-800 px-3 py-1 rounded-full bg-gray-900 text-neutral-300 font-medium text-sm mr-1`}
-										>
-											{topic}
-										</span>
-									)
-							)}
+							{details.topicTags.map(({ name }) => (
+								<span
+									key={name}
+									className={`border border-neutral-800 px-3 py-1 rounded-full bg-gray-900 text-neutral-300 font-medium text-sm mr-1`}
+								>
+									{name}
+								</span>
+							))}
 						</div>
 					)}
 				</div>
 				<div className="flex items-center gap-3">
 					<p className="text-gray-300 font-semibold hidden sm:block">
-						{question.acRate?.toFixed(1) || 0}%
+						{parseFloat(details.stats.acRate).toFixed(1)}%
 					</p>
 					<p
 						className={`${
-							colorMap[question.difficulty]
+							difficultyColor[details.difficulty]
 						} w-auto md:w-10`}
 					>
-						{getDifficultyLabel(question.difficulty - 1)}
+						{difficultyLabel[details.difficulty]}
 					</p>
 					<p
 						className="text-gray-600 hidden sm:block hover:bg-gray-700 p-2 rounded-full"
 						onClick={(e) => {
-							addDoneQuestion(question.titleSlug, !isDone);
+							addDoneQuestion(details.titleSlug, !isDone);
 							setCompletedQuestions((prev) => {
-								if (prev.includes(question.titleSlug)) {
+								if (prev.includes(details.titleSlug)) {
 									return prev.filter(
-										(t) => t !== question.titleSlug
+										(t) => t !== details.titleSlug
 									);
-								} else return [...prev, question.titleSlug];
+								} else return [...prev, details.titleSlug];
 							});
 							isDone
 								? toast.error("Marked as unDone")
@@ -151,33 +129,31 @@ export const Question = React.memo(
 						className="text-gray-600 cursor-pointer hidden sm:block hover:bg-gray-700 p-2 rounded-full"
 						onClick={(e) => {
 							e.stopPropagation();
-							handleOpenNotesDialog(question.titleSlug);
+							handleOpenNotesDialog(details.titleSlug);
 						}}
 					>
 						<File
 							className={`${
-								notesMap[question.titleSlug]
+								notesMap[details.titleSlug]
 									? "text-blue-500"
 									: "text-gray-500"
 							}`}
 						/>
 					</p>
-					<FrequnecyBar frequencies={question.frequencies} />
+					<FrequnecyBar percent={question.cumulativeFrequency} />
 				</div>
 			</div>
 		);
 	}
 );
 
-const FrequnecyBar = ({ frequencies }) => {
+const FrequnecyBar = ({ percent }) => {
 	return (
 		<TooltipProvider delayDuration={20}>
 			<Tooltip>
 				<TooltipTrigger>
 					<div className="group relative flex gap-[3px] text-sm sm:text-xl">
 						{Array.from({ length: 8 }).map((_, index) => {
-							const percent =
-								calculateWeightedFrequency(frequencies);
 							const filledBars = Math.round((percent / 100) * 8);
 							const isFilled = index < filledBars;
 							return (
@@ -204,7 +180,7 @@ const FrequnecyBar = ({ frequencies }) => {
 					align="center"
 				>
 					Frequency :{" "}
-					{calculateWeightedFrequency(frequencies).toFixed(2)}%
+					{percent.toFixed(2)}%
 				</TooltipContent>
 			</Tooltip>
 		</TooltipProvider>

@@ -1,11 +1,13 @@
 import api from "./api";
 
+const DIFFICULTY = { 1: "Easy", 2: "Medium", 3: "Hard" };
+
 export const getCompanySheet = async (companySlug, filter) => {
 	const { data } = await api.get(
 		`/api/sheet/${encodeURIComponent(companySlug)}`,
 		{
 			params: {
-				difficulty: filter.difficulty,
+				difficulty: DIFFICULTY[filter.difficulty],
 				timeframe: filter.timeFrame,
 				topics: filter.topics ? filter.topics.join(",") : "",
 				hotQuestions: filter.hotQuestions,
