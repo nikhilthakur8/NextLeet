@@ -1,10 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-	getAllQuestionTopics,
-	getQuestionByCompanyTag,
-	getTotalDoneQuestions,
-} from "../../appwrite/leetcode.companyTag";
+import { getCompanySheet } from "../../api/sheet";
 import { Question } from "./Question";
 import * as XLSX from "xlsx";
 import { Loading } from "../Loading";
@@ -49,17 +45,17 @@ export default function Sheet() {
 	const [search, setSearch] = useState("");
 	const [allTopics, setAllTopics] = useState([]);
 
-	const formattedCompanyName = useMemo(() => {
-		return companyName
-			.replace(/-/g, " ")
-			.replace(/_/g, " ")
-			.replace(/\b\w/g, (c) => c.toUpperCase());
-	}, [companyName]);
+	const [displayName, setDisplayName] = useState(
+		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+	);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
-		window.document.title = `${formattedCompanyName} Questions Sheet | NextLeet`;
 	}, []);
+
+	useEffect(() => {
+		window.document.title = `${displayName} Questions Sheet | NextLeet`;
+	}, [displayName]);
 
 	const filter = useMemo(
 		() => ({
@@ -73,18 +69,20 @@ export default function Sheet() {
 		[searchParams]
 	);
 
-	useEffect(() => {
-		getAllQuestionTopics(formattedCompanyName).then((data) => {
-			setAllTopics(data);
-		});
-	}, []);
-
 	// search question state
 	const fetchQuestions = () => {
 		setLoading(true);
-		getQuestionByCompanyTag(formattedCompanyName, filter)
-			.then(({ documents }) => {
-				setQuestions(documents);
+		getCompanySheet(companyName, filter)
+			.then(async ({ companyName, questions, topics }) => {
+				setDisplayName(companyName);
+				setQuestions(questions);
+				setAllTopics(topics);
+				const done = await getAllDoneQuestions();
+				setCompletedQuestions(
+					questions
+						.map(({ questionId }) => questionId.titleSlug)
+						.filter((titleSlug) => done.includes(titleSlug))
+				);
 			})
 			.finally(() => {
 				setLoading(false);
@@ -96,21 +94,10 @@ export default function Sheet() {
 	}, [companyName, searchParams]);
 
 	const filteredQuestion = questions.filter(
-		({ title, frontendId }) =>
+		({ questionId: { title, questionFrontendId: frontendId } }) =>
 			title.toLowerCase().includes(search.toLowerCase()) ||
 			String(frontendId).toLowerCase().includes(search.toLowerCase())
 	);
-
-	// this one get all done question from indexeddb and then filter it
-	useEffect(() => {
-		getAllDoneQuestions().then((data) => {
-			getTotalDoneQuestions(formattedCompanyName, data, filter).then(
-				(doneQuestions) => {
-					setCompletedQuestions(doneQuestions);
-				}
-			);
-		});
-	}, [searchParams]);
 
 	// Notes Dialog
 	useEffect(() => {
@@ -146,6 +133,7 @@ export default function Sheet() {
 			{/* heading */}
 			<Header
 				companyName={companyName}
+				displayName={displayName}
 				totalQuestions={questions.length}
 				completedQuestions={completedQuestions.length}
 				search={search}
@@ -219,7 +207,7 @@ export default function Sheet() {
 								{filteredQuestion.length > 0 ? (
 									filteredQuestion.map((question, idx) => (
 										<Question
-											key={question.$id}
+											key={question.questionId.titleSlug}
 											question={question}
 											isTopicVisible={isTopicVisible}
 											idx={idx + 1}
@@ -227,7 +215,7 @@ export default function Sheet() {
 												setCompletedQuestions
 											}
 											isDone={completedQuestions.includes(
-												question.titleSlug
+												question.questionId.titleSlug
 											)}
 											handleOpenNotesDialog={
 												handleOpenNotesDialog
@@ -250,6 +238,7 @@ export default function Sheet() {
 }
 function Header({
 	companyName = "google",
+	displayName,
 	totalQuestions = 0,
 	completedQuestions = 0,
 	questions = [],
@@ -276,7 +265,8 @@ function Header({
 												companyName
 													.slice(1)
 													.toLowerCase()
-											}-Sheet.xlsx`
+											}-Sheet.xlsx`,
+											displayName
 										)
 									}
 								>
@@ -331,10 +321,7 @@ function Header({
 				/>
 				<div className="flex flex-col justify-center">
 					<span className="text-gray-300 text-lg md:text-2xl font-semibold">
-						{companyName
-							.replace(/-/g, " ")
-							.replace(/_/g, " ")
-							.replace(/\b\w/g, (c) => c.toUpperCase())}
+						{displayName}
 					</span>
 					<span className="text-gray-400 text-base md:text-lg">
 						{Math.round(totalQuestions)} Problems
@@ -440,30 +427,29 @@ export const NotesDialog = ({
 	);
 };
 
-const handleSheetDownload = (questions, fileName = "questions.xlsx") => {
+const handleSheetDownload = (questions, fileName, companyName) => {
 	if (!Array.isArray(questions) || questions.length === 0) return;
 
 	const workbook = XLSX.utils.book_new();
 
 	// Loop through each question to build rows
-	const rows = questions.map((q) => {
-		const link = q.isPaid
+	const rows = questions.map(({ questionId: q, timeframes }) => {
+		const link = q.isPaidOnly
 			? "https://code.nextleet.com/problem/binary-tree-upside-down"
 			: `https://leetcode.com/problems/${q.titleSlug}`;
 
 		return {
-			"LeetCode Question Number": q.frontendId,
+			"LeetCode Question Number": q.questionFrontendId,
 			Title: q.title,
 			"Title Slug": { f: `HYPERLINK("${link}","${q.titleSlug}")` },
 			Difficulty: q.difficulty,
-			"AC Rate": q.acRate,
-			Topics: q.topics?.join(", ") || "",
-			Timeframe: q.timeframe?.join(", ") || "",
+			"AC Rate": parseFloat(q.stats.acRate),
+			Topics: q.topicTags.map(({ name }) => name).join(", "),
+			Timeframe: timeframes.join(", "),
 		};
 	});
 
 	// Prepend company name header
-	const companyName = questions[0]?.companyName || "Company";
 	const headerRow = [{ "LeetCode Question Number": companyName }];
 
 	const worksheetData = [...headerRow, ...rows];

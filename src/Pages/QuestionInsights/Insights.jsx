@@ -28,7 +28,7 @@ import {
 	DialogTrigger,
 } from "../../components/ui/dialog";
 import { toast } from "sonner";
-import { getCompanyTagBySlug } from "../../appwrite/leetcode.companyTag";
+import { getCompaniesByQuestionSlug } from "../../api/sheet";
 import { getQuestionDetailsBySlug } from "../../api/question";
 import { getTotalScore } from "../../utils/nextleetScore";
 
@@ -124,7 +124,7 @@ export default function QuestionInsights({ titleSlug }) {
 
 		setQuestionData(null);
 		setCompanyTags([]);
-		getCompanyTagBySlug(titleSlug)
+		getCompaniesByQuestionSlug(titleSlug)
 			.then((data) => {
 				setCompanyTags(data);
 			})

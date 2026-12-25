@@ -47,10 +47,13 @@ export const SearchSheet = () => {
 	return (
 		<div className="text-gray-400 pt-24 md:pt-36 px-5 md:px-12 min-h-svh flex flex-col gap-5">
 			<div>
-				<h1 className="text-2xl text-gray-400 mb-5 relative md:text-5xl font-bold text-center">
+				<h1 className="text-2xl text-gray-400 relative md:text-5xl font-bold text-center">
 					Search Any Company Sheets
 				</h1>
 			</div>
+			<p className="text-sm md:text-base font-normal text-gray-300 text-center">
+				(Last Updated on 20 December 2026)
+			</p>
 			{favoriteCompanies?.length > 0 && (
 				<div className=" bg-gray-900 p-5 rounded-md relative">
 					<div className="flex justify-between mb-3">
@@ -162,12 +165,9 @@ function CompanySearchBox({ favoriteCompanies, addInFavorite }) {
 				) : filteredCompanies.length > 0 ? (
 					filteredCompanies.map((company) => (
 						<Link
-							key={company.$id}
+							key={company.slug}
 							className="bg-gradient-to-l  from-gray-950 from-5% via-75%  via-gray-900 to-gray-950 px-10 py-5 rounded-md flex flex-row item-center justify-start hover:shadow-md shadow-gray-900 border border-gray-800 hover:border-gray-500 cursor-pointer  transform duration-300  gap-5 relative"
-							to={`/sheet/${company.name
-								.split(" ")
-								.join("-")
-								.toLowerCase()}`}
+							to={`/sheet/${company.slug}`}
 						>
 							<img
 								src={`https://img.logo.dev/${company.website}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`}

@@ -1,5 +1,4 @@
 import { useParams } from "react-router-dom";
-import { CompanyTag } from "./CompanyTag";
 import { useEffect } from "react";
 import QuestionInsights from "../../Pages/QuestionInsights/Insights";
 export const DirectQuestionTag = ({}) => {
