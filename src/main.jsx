@@ -15,7 +15,7 @@ import { lazy } from "react";
 const Sheet = lazy(() => import("./components/Sheet/Sheet.jsx"));
 import { SearchSheet } from "./components/Sheet/SearchSheet.jsx";
 import { QuestionTag } from "./components/QuestionTag/QuestionTag.jsx";
-import { PrivacyPolicy } from "./Pages/PrivacyPolicy.jsx";
+import { PrivacyPolicy } from "./Pages/Policy.jsx";
 import { DirectQuestionTag } from "./components/QuestionTag/DirectQuestionTag.jsx";
 import { POTD } from "./components/POTD/POTD.jsx";
 import { UpcomingFeature } from "./Pages/UpcomingFeature.jsx";
