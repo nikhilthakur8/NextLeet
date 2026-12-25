@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { getQuestionById } from "../appwrite/leetcode.companyTag";
+import { getQuestionSlugByNumber } from "../api/question";
 import { useEffect } from "react";
 import { LoadingIcon } from "../components/LoadingIcon";
 import { toast } from "sonner";
@@ -9,9 +9,9 @@ export const QuestionRedirect = () => {
 	useEffect(() => {
 		const fetchData = async () => {
 			try {
-				const question = await getQuestionById(Number(id));
-				if (question) {
-					window.location.href = `https://leetcode.com/problems/${question.titleSlug}`;
+				const titleSlug = await getQuestionSlugByNumber(id);
+				if (titleSlug) {
+					window.location.href = `https://leetcode.com/problems/${titleSlug}`;
 				} else {
 					navigate("/");
 					toast.error("Question not found");

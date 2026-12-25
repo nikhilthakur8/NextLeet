@@ -28,10 +28,8 @@ import {
 	DialogTrigger,
 } from "../../components/ui/dialog";
 import { toast } from "sonner";
-import {
-	getCompanyTagBySlug,
-	getQuestionDetailsBySlug,
-} from "../../appwrite/leetcode.companyTag";
+import { getCompanyTagBySlug } from "../../appwrite/leetcode.companyTag";
+import { getQuestionDetailsBySlug } from "../../api/question";
 import { getTotalScore } from "../../utils/nextleetScore";
 
 // Popular company acronyms and configurations
