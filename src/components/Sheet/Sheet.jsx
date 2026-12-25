@@ -1,10 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-	getAllQuestionTopics,
-	getQuestionByCompanyTag,
-	getTotalDoneQuestions,
-} from "../../appwrite/leetcode.companyTag";
+import { getCompanySheet } from "../../api/sheet";
 import { Question } from "./Question";
 import * as XLSX from "xlsx";
 import { Loading } from "../Loading";
@@ -73,18 +69,19 @@ export default function Sheet() {
 		[searchParams]
 	);
 
-	useEffect(() => {
-		getAllQuestionTopics(formattedCompanyName).then((data) => {
-			setAllTopics(data);
-		});
-	}, []);
-
 	// search question state
 	const fetchQuestions = () => {
 		setLoading(true);
-		getQuestionByCompanyTag(formattedCompanyName, filter)
-			.then(({ documents }) => {
-				setQuestions(documents);
+		getCompanySheet(companyName, filter)
+			.then(async ({ questions, topics }) => {
+				setQuestions(questions);
+				setAllTopics(topics);
+				const done = await getAllDoneQuestions();
+				setCompletedQuestions(
+					questions
+						.map(({ titleSlug }) => titleSlug)
+						.filter((titleSlug) => done.includes(titleSlug))
+				);
 			})
 			.finally(() => {
 				setLoading(false);
@@ -100,17 +97,6 @@ export default function Sheet() {
 			title.toLowerCase().includes(search.toLowerCase()) ||
 			String(frontendId).toLowerCase().includes(search.toLowerCase())
 	);
-
-	// this one get all done question from indexeddb and then filter it
-	useEffect(() => {
-		getAllDoneQuestions().then((data) => {
-			getTotalDoneQuestions(formattedCompanyName, data, filter).then(
-				(doneQuestions) => {
-					setCompletedQuestions(doneQuestions);
-				}
-			);
-		});
-	}, [searchParams]);
 
 	// Notes Dialog
 	useEffect(() => {
@@ -219,7 +205,7 @@ export default function Sheet() {
 								{filteredQuestion.length > 0 ? (
 									filteredQuestion.map((question, idx) => (
 										<Question
-											key={question.$id}
+											key={question.titleSlug}
 											question={question}
 											isTopicVisible={isTopicVisible}
 											idx={idx + 1}
