@@ -41,20 +41,20 @@ There are various protocols used for sending and receiving emails:
  * HTTPS - not technically an email protocol, but it can be used for web-based email clients.
 
 Apart from the mailing protocol, there are some DNS records we need to configure for our email server - the MX records:
-![dns lookup](/images/system-design/distributed-email-service/dns-lookup.png)
+![dns lookup](https://img.nextleet.com/system-design/distributed-email-service/dns-lookup.webp)
 
 Email attachments are sent base64-encoded and there is usually a size limit of 25mb on most mail services.
 This is configurable and varies from individual to corporate accounts.
 
 ### Traditional mail servers
 Traditional mail servers work well when there are a limited number of users, connected to a single server.
-![traditional mail server](/images/system-design/distributed-email-service/traditional-mail-server.png)
+![traditional mail server](https://img.nextleet.com/system-design/distributed-email-service/traditional-mail-server.webp)
  * Alice logs into her Outlook email and presses "send". Email is sent to Outlook mail server. Communication is via SMTP.
  * Outlook server queries DNS to find MX record for gmail.com and transfers the email to their servers. Communication is via SMTP.
  * Bob fetches emails from his gmail server via IMAP/POP.
 
 In traditional mail servers, emails were stored on the local file system. Every email was a separate file.
-![local dir storage](/images/system-design/distributed-email-service/local-dir-storage.png)
+![local dir storage](https://img.nextleet.com/system-design/distributed-email-service/local-dir-storage.webp)
 
 As the scale grew, disk I/O became a bottleneck. Also, it doesn't satisfy our high availability and reliability requirements.
 Disks can be damaged and server can go down.
@@ -94,7 +94,7 @@ Example response:
 ```
 
 Here's the high-level design of the distributed mail server:
-![high level architecture](/images/system-design/distributed-email-service/high-level-architecture.png)
+![high level architecture](https://img.nextleet.com/system-design/distributed-email-service/high-level-architecture.webp)
  * Webmail - users use web browsers to send/receive emails
  * Web servers - public-facing request/response services used to manage login, signup, user profile, etc.
  * Real-time servers - Used for pushing new email updates to clients in real-time. We use websockets for real-time communication but fallback to long-polling for older browsers that don't support them.
@@ -104,7 +104,7 @@ Here's the high-level design of the distributed mail server:
  * Search store - distributed document store, used for supporting full-text searches.
 
 Here's what the email sending flow looks like:
-![email sending flow](/images/system-design/distributed-email-service/email-sending-flow.png)
+![email sending flow](https://img.nextleet.com/system-design/distributed-email-service/email-sending-flow.webp)
  * User writes an email and presses "send". Email is sent to load balancer.
  * Load balancer rate limits excessive mail sends and routes to one of the web servers.
  * Web servers do basic email validation (eg email size) and short-circuits outbound flow if domain is same as sender. But does spam check first.
@@ -118,7 +118,7 @@ We need to also monitor size of outgoing message queue. Growing too large might 
  * Not enough consumers to handle the load, we might have to scale the consumers.
 
 Here's the email receiving flow:
-![email receiving flow](/images/system-design/distributed-email-service/email-receiving-flkow.png)
+![email receiving flow](https://img.nextleet.com/system-design/distributed-email-service/email-receiving-flkow.webp)
  * Incoming emails arrive at the SMTP load balancer. Mails are distributed to SMTP servers, where mail acceptance policy is done (eg invalid emails are directly discarded).
  * If attachment of email is too large, we can put it in object store (s3).
  * Mail processing workers do preliminary checks, after which mails are forwarded to storage, cache, object store and real-time servers.
@@ -158,23 +158,23 @@ Let's define the tables:
  * Queries we need to support - get all folders for a user, display all emails for a folder, create/get/delete an email, fetch read/unread email, get conversation threads (bonus)
 
 Legend for tables to follow:
-![legend](/images/system-design/distributed-email-service/legend.png)
+![legend](https://img.nextleet.com/system-design/distributed-email-service/legend.webp)
 
 Here is the folders table:
-![folders table](/images/system-design/distributed-email-service/folders-table.png)
+![folders table](https://img.nextleet.com/system-design/distributed-email-service/folders-table.webp)
 
 emails table:
-![emails table](/images/system-design/distributed-email-service/emails-table.png)
+![emails table](https://img.nextleet.com/system-design/distributed-email-service/emails-table.webp)
  * email_id is timeuuid which allows sorting based on timestamp when email was created
 
 Attachments are stored in a separate table, identified by filename:
-![attachments](/images/system-design/distributed-email-service/attachments.png)
+![attachments](https://img.nextleet.com/system-design/distributed-email-service/attachments.webp)
 
 Supporting fetchin read/unread emails is easy in a traditional relational database, but not in Cassandra, since filtering on non-partition/clustering key is prohibited.
 One workaround to fetch all emails in a folder and filter in-memory, but that doesn't work well for a big-enough application.
 
 What we can do is denormalize the emails table into read/unread emails tables:
-![read unread emails](/images/system-design/distributed-email-service/read-unread-emails.png)
+![read unread emails](https://img.nextleet.com/system-design/distributed-email-service/read-unread-emails.webp)
 
 In order to support conversation threads, we can include some headers, which mail clients interpret and use to reconstruct a conversation thread:
 ```
@@ -218,7 +218,7 @@ Let's compare google search with email search:
 | Email search  | User’s own email box | Sort by attributes eg time, date, etc | Indexing should be quick and results accurate.    |
 
 To achieve this search functionality, one option is to use an Elasticsearch cluster. We can use `user_id` as the partition key to group data under the same node:
-![elasticsearch](/images/system-design/distributed-email-service/elasticsearch.png)
+![elasticsearch](https://img.nextleet.com/system-design/distributed-email-service/elasticsearch.webp)
 
 Mutating operations are async via Kafka in order to decouple services from the reindexing flow.
 Actually searching for data happens synchronously.
@@ -233,7 +233,7 @@ To achieve that, we can use Log-Structured Merge-Trees (LSM) to structure the in
 This technique is used in Cassandra, BigTable and RocksDB.
 
 Its core idea is to store data in-memory until a predefined threshold is reached, after which it is merged in the next layer (disk):
-![lsm tree](/images/system-design/distributed-email-service/lsm-tree.png)
+![lsm tree](https://img.nextleet.com/system-design/distributed-email-service/lsm-tree.webp)
 
 Main trade-offs between the two approaches:
  * Elasticsearch scales to some extent, whereas a custom search engine can be fine-tuned for the email use-case, allowing it to scale further.
@@ -244,7 +244,7 @@ Main trade-offs between the two approaches:
 Since individual user operations don't collide with other users, most components can be independently scaled.
 
 To ensure high availability, we can also use a multi-DC setup with leader-folower failover in case of failures:
-![multi dc example](/images/system-design/distributed-email-service/multi-dc-example.png)
+![multi dc example](https://img.nextleet.com/system-design/distributed-email-service/multi-dc-example.webp)
 
 ## Step 4 - Wrap up
 Additional talking points:

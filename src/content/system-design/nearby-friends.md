@@ -50,7 +50,7 @@ Before exploring API and data model design, we'll study the communication protoc
 At a high-level we'd want to establish effective message passing between peers. This can be done via a peer-to-peer protocol, but that's not practical for a mobile app with flaky connection and tight power consumption constraints.
 
 A more practical approach is to use a shared backend as a fan-out mechanism towards friends you want to reach:
-![fan out backend](/images/system-design/nearby-friends/fan-out-backend.png)
+![fan out backend](https://img.nextleet.com/system-design/nearby-friends/fan-out-backend.webp)
 
 What does the backend do?
  * Receives location updates from all active users
@@ -60,7 +60,7 @@ What does the backend do?
 This sounds simple but the challenge is to design the system for the scale we're operating with.
 
 We'll start with a simpler design at first and discuss a more advanced approach in the deep dive:
-![simple high level design](/images/system-design/nearby-friends/simple-high-level-design.png)
+![simple high level design](https://img.nextleet.com/system-design/nearby-friends/simple-high-level-design.webp)
  * The load balancer spreads traffic across rest API servers as well as bidirectional web socket servers
  * The rest API servers handles auxiliary tasks such as managing friends, updating profiles, etc
  * The websocket servers are stateful servers, which forward location update requests to respective clients. It also manages seeding the mobile client with nearby friends locations at initialization (discussed in detail later).
@@ -68,13 +68,13 @@ We'll start with a simpler design at first and discuss a more advanced approach 
  * User database stores user and friendship data. Either a relational or NoSQL database can be used for this purpose.
  * Location history database stores a history of user location data, not necessarily used directly within nearby friends feature, but instead used to track historical data for analytical purposes
  * Redis pubsub is used as a lightweight message bus which enables different topics for each user channel for location updates.
-![redis pubsub usage](/images/system-design/nearby-friends/redis-pubsub-usage.png)
+![redis pubsub usage](https://img.nextleet.com/system-design/nearby-friends/redis-pubsub-usage.webp)
 
 In the above example, websocket servers subscribe to channels for the users which are connected to them & forward location updates whenever they receive them to appropriate users.
 
 ### Periodic location update
 Here's how the periodic location update flow works:
-![periodic location update](/images/system-design/nearby-friends/periodic-location-update.png)
+![periodic location update](https://img.nextleet.com/system-design/nearby-friends/periodic-location-update.webp)
  * Mobile client sends a location update to the load balancer
  * Load balancer forwards location update to the websocket server's persistent connection for that client
  * Websocket server saves location data to location history database
@@ -84,7 +84,7 @@ Here's how the periodic location update flow works:
  * Subscribed web socket servers receive location update, calculate which users the update should be sent to and sends it
 
 Here's a more detailed version of the same flow:
-![detailed periodic location update](/images/system-design/nearby-friends/detailed-periodic-location-update.png)
+![detailed periodic location update](https://img.nextleet.com/system-design/nearby-friends/detailed-periodic-location-update.webp)
 
 On average, there's going to be 40 location updates to forward as a user has 400 friends on average and 10% of them are online at a time.
 
@@ -123,7 +123,7 @@ Hence, we'll need a distributed redis server cluster to handle the intense CPU l
 In order to support a distributed redis cluster, we'll need to utilize a service discovery component, such as zookeeper or etcd, to keep track of which servers are alive.
 
 What we need to encode in the service discovery component is this data:
-![channel distribution data](/images/system-design/nearby-friends/channel-distribution-data.png)
+![channel distribution data](https://img.nextleet.com/system-design/nearby-friends/channel-distribution-data.webp)
 
 Web socket servers use that encoded data, fetched from zookeeper to determine where a particular channel lives. For efficiency, the hash ring data can be cached in-memory on each websocket server.
 
@@ -135,7 +135,7 @@ We have to be mindful of some potential issues during scaling operations:
  * There will be a lot of resubscription requests from the web socket servers due to channels being moved around
  * Some location updates might be missed from clients during the operation, which is acceptable for this problem, but we should still minimize it from happening. Consider doing such operation when traffic is at lowest point of the day.
  * We can leverage consistent hashing to minimize amount of channels moved in the event of adding/removing servers
-![consistent hashing](/images/system-design/nearby-friends/consistent-hashing.png)
+![consistent hashing](https://img.nextleet.com/system-design/nearby-friends/consistent-hashing.webp)
 
 ### Adding/removing friends
 Whenever a friend is added/removed, websocket server responsible for affected user needs to subscribe/unsubscribe from the friend's channel.
@@ -151,13 +151,13 @@ The websocket server handling the "whale" user might have a higher load on its e
 What if the interviewer wants to update the design to include a feature where we can occasionally see a random person pop up on our nearby friends map?
 
 One way to handle this is to define a pool of pubsub channels, based on geohash:
-![geohash pubsub](/images/system-design/nearby-friends/geohash-pubsub.png)
+![geohash pubsub](https://img.nextleet.com/system-design/nearby-friends/geohash-pubsub.webp)
 
 Anyone within the geohash subscribes to the appropriate channel to receive location updates for random users:
-![location updates geohash](/images/system-design/nearby-friends/location-updates-geohash.png)
+![location updates geohash](https://img.nextleet.com/system-design/nearby-friends/location-updates-geohash.webp)
 
 We could also subscribe to several geohashes to handle cases where someone is close but in a bordering geohash:
-![geohash borders](/images/system-design/nearby-friends/geohash-borders.png)
+![geohash borders](https://img.nextleet.com/system-design/nearby-friends/geohash-borders.webp)
 
 ### Alternative to Redis pub/sub
 An alternative to using Redis for pub/sub is to leverage Erlang - a general programming language, optimized for distributed computing applications.

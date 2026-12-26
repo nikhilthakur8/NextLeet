@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { Dot, Heart, Lightbulb, Rocket, RocketIcon } from "lucide-react";
 import { useUserContext } from "../../context/context";
 import { CustomButton } from "../CustomButton";
+import { NewBadge } from "../NewBadge";
 export function NavBarNew() {
 	const itemClick = (e) => {
 		if (!e.currentTarget.getAttribute("href").includes("#")) return;
@@ -33,9 +34,9 @@ export function NavBarNew() {
 			link: "/",
 		},
 		{
-			name: "System Design",
-			link: "/system-design",
-			// isNew: true,
+			name: "Learn",
+			link: "/learn",
+			isNew: true,
 		},
 		{
 			name: "Code Analyzer",
@@ -66,8 +67,8 @@ export function NavBarNew() {
 			link: "/profile",
 		},
 		{
-			name: "System Design",
-			link: "/system-design",
+			name: "Learn",
+			link: "/learn",
 			isNew: true,
 		},
 		{
@@ -176,8 +177,13 @@ export function NavBarNew() {
 										}}
 										className="relative py-1.5 w-full text-neutral-600 dark:text-neutral-300"
 									>
-										<span className="block">
+										<span className="flex items-center gap-2">
 											{item.name}
+											{item.isNew && (
+												<NewBadge className="static m-0 rotate-0">
+													New
+												</NewBadge>
+											)}
 										</span>
 									</Link>
 								)

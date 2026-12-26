@@ -10,7 +10,7 @@ Here, we're building a system that supports a few users & gradually scale it to 
 
 ## Single server setup
 To start off, we're going to put everything on a single server - web app, database, cache, etc.
-![single server setup](/images/system-design/scale-from-zero-to-millions-of-users/single-server-setup.png)
+![single server setup](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/single-server-setup.webp)
 
 What's the request flow in there?
  * User asks DNS server for the IP of my site (ie `api.mysite.com -> 15.125.23.214`). Usually, DNS is provided by third-parties instead of hosting it yourself.
@@ -41,7 +41,7 @@ Traffic to web server comes from either a web application or a mobile applicatio
 ## Database
 As the user base grows, storing everything on a single server is insufficient.
 We can separate our database on another server so that it can be scaled independently from the web tier:
-![database separate from web](/images/system-design/scale-from-zero-to-millions-of-users/database-separate-from-web.png)
+![database separate from web](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/database-separate-from-web.webp)
 
 ### Which databases to use?
 You can choose either a traditional relational database or a non-relational (NoSQL) one.
@@ -75,7 +75,7 @@ A good solution for this problem is to use a load balancer.
 
 ## Load balancer
 A load balancer evenly distributes incoming traffic among web servers in a load-balanced set:
-![load balancer example](/images/system-design/scale-from-zero-to-millions-of-users/load-balancer-example.png)
+![load balancer example](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/load-balancer-example.webp)
 
 Clients connect to the public IP of the load balancer. Web servers are unreachable by clients directly.
 Instead, they have private IPs, which the load balancer has access to.
@@ -93,7 +93,7 @@ Database replication can usually be achieved via master/slave replication (side 
 
 A master database generally only supports writes. Slave databases store copies of the data from the master & only support read operations.
 This setup works well for most applications as there's usually a higher read to write ratio. Reads can easily be scaled by adding more slave instances.
-![master slave replication](/images/system-design/scale-from-zero-to-millions-of-users/master-slave-replication.png)
+![master slave replication](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/master-slave-replication.webp)
 
 Advantages:
  * Better performance - enables more read queries to be processed in parallel.
@@ -103,7 +103,7 @@ Advantages:
 So what if one database goes offline?
  * If slave database goes offline, read operations are routed to the master/other slaves temporarily.
  * If master goes down, a slave instance will be promoted to the new master. A new slave instance will replace the old master.
-![master slave db replication](/images/system-design/scale-from-zero-to-millions-of-users/master-slave-db-replication.png)
+![master slave db replication](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/master-slave-db-replication.webp)
 
 Here's the refined request lifecycle:
  * user gets IP address of load balancer from DNS
@@ -122,7 +122,7 @@ We can mitigate this using a cache.
 ### Cache tier
 The cache tier is a temporary storage layer, from which results are fetched much more rapidly than from within a database.
 It can also be scaled independently from the database.
-![cache tier](/images/system-design/scale-from-zero-to-millions-of-users/cache-tier.png)
+![cache tier](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/cache-tier.webp)
 
 The example above is a read-through cache - server checks if data is available in the cache. If not, data is fetched from the database.
 
@@ -137,10 +137,10 @@ The example above is a read-through cache - server checks if data is available i
 CDN == network of geographically dispersed servers, used for delivering static content - eg images, HTML, CSS, JS files.
 
 Whenever a user requests some static content, the CDN server closest to the user serves it:
-![cdn](/images/system-design/scale-from-zero-to-millions-of-users/cdn.png)
+![cdn](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/cdn.webp)
 
 Here's the request flow:
-![cdn request flow](/images/system-design/scale-from-zero-to-millions-of-users/cdn-request-flow.png)
+![cdn request flow](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/cdn-request-flow.webp)
  * User tries fetching an image via URL. URLs are provided by the CDN, eg `https://mysite.cloudfront.net/logo.jpg`
  * If the image is not in the cache, the CDN requests the file from the origin - eg web server, S3 bucket, etc.
  * Origin returns the image to the CDN with an optional TTL (time to live) parameter, which controls how long that static resource is to be cached.
@@ -153,7 +153,7 @@ Here's the request flow:
  * Invalidation - can be done via an API call or by passing object versions.
 
 Refined design of our web application:
-![web app design after cdn](/images/system-design/scale-from-zero-to-millions-of-users/web-app-design-after-cdn.png)
+![web app design after cdn](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/web-app-design-after-cdn.webp)
 
 ## Stateless web tier
 In order to scale our web tier, we need to make it stateless.
@@ -162,7 +162,7 @@ In order to do that, we can store user session data in persistent data storage s
 
 ### Stateful architecture
 Stateful servers remember client data across different requests. Stateless servers don't.
-![stateful servers](/images/system-design/scale-from-zero-to-millions-of-users/stateful-servers.png)
+![stateful servers](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/stateful-servers.webp)
 
 In the above case, users are coupled to the server which stores their session data. If they make a request to another server, it won't have access to the user's session.
 
@@ -170,7 +170,7 @@ This can be solved via sticky sessions, which most load balancers support, but i
 Adding/removing servers is much more challenging, which limits our options in case of server failures.
 
 ### Stateless architecture
-![stateless architecture](/images/system-design/scale-from-zero-to-millions-of-users/stateless-architecture.png)
+![stateless architecture](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/stateless-architecture.webp)
 
 In this scenario, servers don't store any user data themselves.
 Instead, they store it in a shared data store, which all servers have access to.
@@ -178,18 +178,18 @@ Instead, they store it in a shared data store, which all servers have access to.
 This way, HTTP requests from users can be served by any web server.
 
 Updated web application architecture:
-![web app architecture updated](/images/system-design/scale-from-zero-to-millions-of-users/web-app-architecture-updated.png)
+![web app architecture updated](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/web-app-architecture-updated.webp)
 
 The user session data store could either be a relational database or a NoSQL data store, which is easier to scale for this kind of data.
 The next step in the app's evolution is supporting multiple data centers.
 
 ## Data centers
-![data centers](/images/system-design/scale-from-zero-to-millions-of-users/data-centers.png)
+![data centers](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/data-centers.webp)
 
 In the above example, clients are geo-routed to the nearest data center based on the IP address.
 
 In the event of an outage, we route all traffic to the healthy data center:
-![data center failover](/images/system-design/scale-from-zero-to-millions-of-users/data-center-failover.png)
+![data center failover](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/data-center-failover.webp)
 
 To achieve this multi-datacenter setup, there are several issues we need to address:
  * traffic redirection - tooling for correctly directing traffic to the right data center. GeoDNS can be used in this case.
@@ -200,7 +200,7 @@ To further scale the system, we need to decouple different system components so 
 
 ## Message queues
 Message queues are durable components, which enable asynchronous communication.
-![message queue](/images/system-design/scale-from-zero-to-millions-of-users/message-queue.png)
+![message queue](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/message-queue.webp)
 
 Basic architecture:
  * Producers create messages.
@@ -212,7 +212,7 @@ If a consumer is down, a producer can still publish a message and the consumer w
 Example use-case in our application - photo processing:
  * Web servers publish "photo processing tasks" to a message queue
  * A variable number of workers (can be scaled up or down) subscribe to the queue and process those tasks.
-![photo processing queue](/images/system-design/scale-from-zero-to-millions-of-users/photo-processing-queue.png)
+![photo processing queue](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/photo-processing-queue.webp)
 
 ## Logging, metrics, automation
 Once your web application grows beyond a given point, investing in monitoring tooling is critical.
@@ -221,7 +221,7 @@ Once your web application grows beyond a given point, investing in monitoring to
  * Automation - investing in continuous integration such as automated build, test, deployment can detect various problems early and also increases developer productivity.
 
 Updated system design:
-![sys design after monitoring](/images/system-design/scale-from-zero-to-millions-of-users/sys-design-after-monitoring.png)
+![sys design after monitoring](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/sys-design-after-monitoring.webp)
 
 ## Database scaling
 There are two approaches to database scaling - vertical and horizontal.
@@ -239,16 +239,16 @@ Vertical scaling has some drawbacks, though:
 
 ### Horizontal scaling
 Instead of adding bigger servers, you can add more of them:
-![vertical vs horizontal scaling](/images/system-design/scale-from-zero-to-millions-of-users/vertical-vs-horizontal-scaling.png)
+![vertical vs horizontal scaling](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/vertical-vs-horizontal-scaling.webp)
 
 Sharding is a type of database horizontal scaling which separates large data sets into smaller ones.
 Each shard shares the same schema, but the actual data is different.
 
 One way to shard the database is based on some key, which is equally distributed on all shards using the modulo operator:
-![database sharding](/images/system-design/scale-from-zero-to-millions-of-users/database-sharding.png)
+![database sharding](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/database-sharding.webp)
 
 Here's how the user data looks like in this example:
-![user data in shards](/images/system-design/scale-from-zero-to-millions-of-users/user-data-in-shards.png)
+![user data in shards](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/user-data-in-shards.webp)
 
 The sharding key (aka partition key) is the most important factor to consider when using sharding.
 In particular, the key should be chosen in a way that distributes the data as evenly as possible.
@@ -259,7 +259,7 @@ Although a useful technique, it introduces a lot of complexities in the system:
  * Join and de-normalization - It is hard to perform join operations across shards. A common workaround is to de-normalize your tables to avoid making joins.
 
 Here's how our application architecture looks like after introducing sharding and a NoSQL database for some of the non-relational data:
-![updated system design](/images/system-design/scale-from-zero-to-millions-of-users/updated-system-design.png)
+![updated system design](https://img.nextleet.com/system-design/scale-from-zero-to-millions-of-users/updated-system-design.webp)
 
 ## Millions of users and beyond
 Scaling a system is iterative.

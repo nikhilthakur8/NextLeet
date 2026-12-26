@@ -43,11 +43,11 @@ This is not a high throughput for any database system, so it's not the focus of 
 
 ## Step 2 - Propose High-Level Design and Get Buy-In
 At a high-level, we have three actors, participating in money movement:
-![high level flow](/images/system-design/payment-system/high-level-flow.png)
+![high level flow](https://img.nextleet.com/system-design/payment-system/high-level-flow.webp)
 
 ### Pay-in flow
 Here's the high-level overview of the pay-in flow:
-![pay in flow high level](/images/system-design/payment-system/payin-flow-high-level.png)
+![pay in flow high level](https://img.nextleet.com/system-design/payment-system/payin-flow-high-level.webp)
  * Payment service - accepts payment events and coordinates the payment process. It typically also does a risk check using a third-party provider for AML violations or criminal activity.
  * Payment executor - executes a single payment order via the Payment Service Provider (PSP). Payment events may contain several payment orders.
  * Payment service provider (PSP) - moves money from one account to another, eg from buyer's credit card account to e-commerce site's bank account.
@@ -141,7 +141,7 @@ Sum of all transaction entries is always zero. This mechanism provides end-to-en
 
 ### Hosted payment page
 To avoid storing credit card information and having to comply with various heavy regulations, most companies prefer utilizing a widget, provided by PSPs, which store and handle credit card payments for you:
-![hosted payment page](/images/system-design/payment-system/hosted-payment-page.png)
+![hosted payment page](https://img.nextleet.com/system-design/payment-system/hosted-payment-page.webp)
 
 ### Pay-out flow
 The components of the pay-out flow are very similar to the pay-in flow.
@@ -163,7 +163,7 @@ If we go down the traditional route, a PSP can be integrated in one of two ways:
  * Through a hosted payment page to avoid dealing with payment information regulations
 
 Here's how the hosted payment page workflow works:
-![hosted payment page workflow](/images/system-design/payment-system/hosted-payment-page-workflow.png)
+![hosted payment page workflow](https://img.nextleet.com/system-design/payment-system/hosted-payment-page-workflow.webp)
  * User clicks "checkout" button in the browser
  * Client calls the payment service with the payment order information
  * After receiving payment order information, the payment service sends a payment registration request to the PSP.
@@ -179,7 +179,7 @@ Here's how the hosted payment page workflow works:
 The previous section explains the happy path of a payment. Unhappy paths are detected and reconciled using a background reconciliation process.
 
 Every night, the PSP sends a settlement file which our system uses to compare the external system's state against our internal system's state.
-![settlement report](/images/system-design/payment-system/settlement-report.png)
+![settlement report](https://img.nextleet.com/system-design/payment-system/settlement-report.webp)
 
 This process can also be used to detect internal inconsistencies between eg the ledger and the wallet services.
 
@@ -211,10 +211,10 @@ Synchronous communication (ie HTTP) works well for small-scale systems, but suff
 Asynchronous communication can be divided into two categories.
 
 Single receiver - multiple receivers subscribe to the same topic and messages are processed only once:
-![single receiver](/images/system-design/payment-system/single-receiver.png)
+![single receiver](https://img.nextleet.com/system-design/payment-system/single-receiver.webp)
 
 Multiple receivers - multiple receivers subscribe to the same topic, but messages are forwarded to all of them:
-![multiple receiver](/images/system-design/payment-system/multiple-receiver.png)
+![multiple receiver](https://img.nextleet.com/system-design/payment-system/multiple-receiver.webp)
 
 Latter model works well for our payment system as a payment can trigger multiple side effects, handled by different services.
 
@@ -226,7 +226,7 @@ Every payment system needs to address failed payments. Here are some of the mech
  * Tracking payment state - whenever a payment fails, we can determine whether to retry/refund based on the payment state.
  * Retry queue - payments which we'll retry are published to a retry queue
  * Dead-letter queue - payments which have terminally failed are pushed to a dead-letter queue, where the failed payment can be debugged and inspected.
-![failed payments](/images/system-design/payment-system/failed-payments.png)
+![failed payments](https://img.nextleet.com/system-design/payment-system/failed-payments.webp)
 
 ### Exactly-once delivery
 We need to ensure a payment gets processed exactly-once to avoid double-charging a customer.
@@ -234,7 +234,7 @@ We need to ensure a payment gets processed exactly-once to avoid double-charging
 An operation is executed exactly-once if it is executed at-least-once and at-most-once at the same time.
 
 To achieve the at-least-once guarantee, we'll use a retry mechanism:
-![retry mechanism](/images/system-design/payment-system/retry-mechanism.png)
+![retry mechanism](https://img.nextleet.com/system-design/payment-system/retry-mechanism.webp)
 
 Here are some common strategies on deciding the retry intervals:
  * immediate retry - client immediately sends another request after failure
@@ -253,7 +253,7 @@ To address the double payment problem, we need to use an idempotency mechanism -
 
 From an API perspective, clients can make multiple calls which produce the same result.
 Idempotency is managed by a special header in the request (eg `idempotency-key`), which is typically a UUID.
-![idempotency example](/images/system-design/payment-system/idempotency-example.png)
+![idempotency example](https://img.nextleet.com/system-design/payment-system/idempotency-example.webp)
 
 Idempotency can be achieved using the database's mechanism of adding unique key constraints:
  * server attempts to insert a new row in the database

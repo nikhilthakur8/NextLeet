@@ -52,7 +52,7 @@ Why?
  * Building scalable blob storage over CDN is complex and costly. Even big tech don't build everything from scratch. Netflix uses AWS and Facebook uses Akamai's CDN.
 
 Here's our system design at a high-level:
-![high level sys design](/images/system-design/design-youtube/high-level-sys-design.png)
+![high level sys design](https://img.nextleet.com/system-design/design-youtube/high-level-sys-design.webp)
  * Client - you can watch youtube on web, mobile and TV.
  * CDN - videos are stored in CDN.
  * API Servers - Everything else, except video streaming goes through the API servers. Feed recommendation, generating video URL, updating metadata db and cache, user signup.
@@ -60,7 +60,7 @@ Here's our system design at a high-level:
 Let's explore high-level design of video streaming and uploading.
 
 ### Video uploading flow
-![video uploading flow](/images/system-design/design-youtube/video-uploading-flow.png)
+![video uploading flow](https://img.nextleet.com/system-design/design-youtube/video-uploading-flow.webp)
  * Users watch videos on a supported client
  * Load balancer evenly distributes requests across API servers
  * All user requests go through API servers, except video streaming
@@ -76,7 +76,7 @@ Let's explore high-level design of video streaming and uploading.
 Let's now explore the flow of uploading videos and video metadata. Metadata includes info about video URL, size, resolution, format, etc.
 
 Here's how the video uploading flow works:
-![video uploading flow](/images/system-design/design-youtube/video-uploading-flow.png)
+![video uploading flow](https://img.nextleet.com/system-design/design-youtube/video-uploading-flow.webp)
  * Videos are uploaded to original storage
  * Transcoding servers fetch videos from storage and start transcoding
  * Once transcoding is complete, two steps are executed in parallel:
@@ -85,12 +85,12 @@ Here's how the video uploading flow works:
  * API servers inform user that uploading is complete
 
 Here's how the metadata update flow works:
-![metadata update flow](/images/system-design/design-youtube/metadata-update-flow.png)
+![metadata update flow](https://img.nextleet.com/system-design/design-youtube/metadata-update-flow.webp)
  * While file is being uploaded, user sends a request to update the video metadata - file name, size, format, etc.
  * API servers update metadata database & cache
 
 ### Video streaming flow
-![video streaming flow](/images/system-design/design-youtube/video-streaming-flow.png)
+![video streaming flow](https://img.nextleet.com/system-design/design-youtube/video-streaming-flow.webp)
 
 Whenever users watch videos on YouTube, they don't download the whole video at once. Instead, they download a little and start watching it while downloading the rest.
 This is referred to as streaming. Stream is served from closest CDN server for lowest latency.
@@ -124,20 +124,20 @@ Transcoding video is computationally expensive and time-consuming.
 In addition to that, different creators have different inputs - some provide thumbnails, others do not, some upload HD, others don't.
 
 In order to support video processing pipelines, dev customisations, high parallelism, we adopt a DAG model:
-![dag model](/images/system-design/design-youtube/dag-model.png)
+![dag model](https://img.nextleet.com/system-design/design-youtube/dag-model.webp)
 
 Some of the tasks applied on a video file:
  * Ensure video has good quality and is not malformed
  * Video is encoded to support different resolutions, codecs, bitrates, etc.
  * Thumbnail is automatically added if a user doesn't specify it.
  * Watermark - image overlay on video if specified by creator
-![video encodings](/images/system-design/design-youtube/video-encodings.png)
+![video encodings](https://img.nextleet.com/system-design/design-youtube/video-encodings.webp)
 
 ### Video transcoding architecture
-![video transcoding architecture](/images/system-design/design-youtube/video-transcoding-architecture.png)
+![video transcoding architecture](https://img.nextleet.com/system-design/design-youtube/video-transcoding-architecture.webp)
 
 #### Preprocessor
-![preprocessor](/images/system-design/design-youtube/preprocessor.png)
+![preprocessor](https://img.nextleet.com/system-design/design-youtube/preprocessor.webp)
 
 The preprocessor's responsibilities:
  * Video splitting - video is split in group of pictures (GOP) alignment, ie arranged groups of chunks which can be played independently
@@ -145,21 +145,21 @@ The preprocessor's responsibilities:
  * DAG generation - DAG is generated based on config files specified by programmers.
 
 Example DAG configuration with two steps:
-![dag config example](/images/system-design/design-youtube/dag-config-example.png)
+![dag config example](https://img.nextleet.com/system-design/design-youtube/dag-config-example.webp)
 
 #### DAG Scheduler
-![dag scheduler](/images/system-design/design-youtube/dag-scheduler.png)
+![dag scheduler](https://img.nextleet.com/system-design/design-youtube/dag-scheduler.webp)
 
 DAG scheduler splits a DAG into stages of tasks and puts them in a task queue, managed by a resource manager:
-![dag split example](/images/system-design/design-youtube/dag-split-example.png)
+![dag split example](https://img.nextleet.com/system-design/design-youtube/dag-split-example.webp)
 
 In this example, a video is split into video, audio and metadata stages which are processed in parallel.
 
 #### Resource manager
-![resource manager](/images/system-design/design-youtube/resource-manager.png)
+![resource manager](https://img.nextleet.com/system-design/design-youtube/resource-manager.webp)
 
 Resource manager is responsible for optimizing resource allocation.
-![resource manager deep dive](/images/system-design/design-youtube/resource-manager-deep-dive.png)
+![resource manager deep dive](https://img.nextleet.com/system-design/design-youtube/resource-manager-deep-dive.webp)
  * Task queue is a priority queue of tasks to be executed
  * Worker queue is a queue of available workers and worker utilization info
  * Running queue contains info about currently running tasks and which workers they're assigned to
@@ -172,20 +172,20 @@ How it works:
  * task scheduler removes the job from the running queue once the job is done
 
 #### Task workers
-![task workers](/images/system-design/design-youtube/task-workers.png)
+![task workers](https://img.nextleet.com/system-design/design-youtube/task-workers.webp)
 
 The workers execute the tasks in the DAG. Different workers are responsible for different tasks and can be scaled independently.
-![task workers example](/images/system-design/design-youtube/task-workers-example.png)
+![task workers example](https://img.nextleet.com/system-design/design-youtube/task-workers-example.webp)
 
 #### Temporary storage
-![temporary storage](/images/system-design/design-youtube/temporary-storage.png)
+![temporary storage](https://img.nextleet.com/system-design/design-youtube/temporary-storage.webp)
 
 Multiple storage systems are used for different types of data. Eg temporary images/video/audio is put in blob storage. Metadata is put in an in-memory cache as data size is small.
 
 Data is freed up once processing is complete.
 
 #### Encoded video
-![encoded video](/images/system-design/design-youtube/encoded-video.png)
+![encoded video](https://img.nextleet.com/system-design/design-youtube/encoded-video.webp)
 
 Final output of the DAG. Example output - `funny_720p.mp4`.
 
@@ -194,12 +194,12 @@ Now it's time to introduce some optimizations for speed, safety, cost-saving.
 
 #### Speed optimization - parallelize video uploading
 We can split video uploading into separate units via GOP alignment:
-![video uploading optimization](/images/system-design/design-youtube/video-uploading-optimization.png)
+![video uploading optimization](https://img.nextleet.com/system-design/design-youtube/video-uploading-optimization.webp)
 
 This enables fast resumable uploads if something goes wrong. Splitting the video file is done by the client.
 
 #### Speed optimization - place upload centers close to users
-![upload centers](/images/system-design/design-youtube/upload-centers.png)
+![upload centers](https://img.nextleet.com/system-design/design-youtube/upload-centers.webp)
 
 This can be achieved by leveraging CDNs.
 
@@ -207,14 +207,14 @@ This can be achieved by leveraging CDNs.
 We can build a loosely coupled system and enable high parallelism.
 
 Currently, components rely on inputs from previous components in order to produce outputs:
-![no parralelism components](/images/system-design/design-youtube/no-parralelism-components.png)
+![no parralelism components](https://img.nextleet.com/system-design/design-youtube/no-parralelism-components.webp)
 
 We can introduce message queues so that components can start doing their task independently of previous one once events are available:
-![parralelism components](/images/system-design/design-youtube/parralelism-components.png)
+![parralelism components](https://img.nextleet.com/system-design/design-youtube/parralelism-components.webp)
 
 #### Safety optimization - pre-signed upload URL
 To avoid unauthorized users from uploading videos, we introduce pre-signed upload URLs:
-![presigned upload url](/images/system-design/design-youtube/presigned-upload-url.png)
+![presigned upload url](https://img.nextleet.com/system-design/design-youtube/presigned-upload-url.webp)
 
 How it works:
  * client makes request to API server to fetch upload URL
@@ -233,7 +233,7 @@ CDN is expensive, as we've seen in our back of the envelope estimation.
 We can piggyback on the fact that video streams follow a long-tail distribution - ie a few popular videos are accessed frequently, but everything else is not.
 
 Hence, we can store popular videos in CDN and serve everything else from high capacity storage servers:
-![cdn optimization](/images/system-design/design-youtube/cdn-optimization.png)
+![cdn optimization](https://img.nextleet.com/system-design/design-youtube/cdn-optimization.webp)
 
 Other cost-saving optimizations:
  * We might not need to store many encoded versions for less popular videos. Short videos can be encoded on-demand.

@@ -41,7 +41,7 @@ These might be a bit outdated due to hardware improvements, but they still give 
  * Send packet CA->Netherlands->CA == 150ms
 
 A good visualization of the above:
-![latency numbers visu](/images/system-design/back-of-the-envelope-estimation/latency-numbers-visu.png)
+![latency numbers visu](https://img.nextleet.com/system-design/back-of-the-envelope-estimation/latency-numbers-visu.webp)
 
 Some conclusions from the above numbers:
  * Memory is fast, disk is slow
@@ -61,7 +61,7 @@ This formally defines the level of uptime your service needs to support.
 Cloud providers typically set their uptime at 99.9% or more. Eg AWS EC2 has an SLA of 99.99%
 
 Here's a summary of the allowed downtime based on different SLAs:
-![sla chart](/images/system-design/back-of-the-envelope-estimation/sla-chart.png)
+![sla chart](https://img.nextleet.com/system-design/back-of-the-envelope-estimation/sla-chart.webp)
 
 ## Example - estimate Twitter QPS and storage requirements
 Assumptions:

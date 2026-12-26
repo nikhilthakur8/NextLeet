@@ -39,10 +39,9 @@ import Upgrade from "./Pages/Upgrade.jsx";
 import { PaymentStatus } from "./Pages/PaymentStatus.jsx";
 
 // heavy components
-const SystemDesign = lazy(() =>
-	import("./Pages/SystemDesign/SystemDesign.jsx")
-);
-const ChapterPage = lazy(() => import("./Pages/SystemDesign/ChapterPage.jsx"));
+const Learn = lazy(() => import("./Pages/Learn/Learn.jsx"));
+const SubjectPage = lazy(() => import("./Pages/Learn/SubjectPage.jsx"));
+const ChapterPage = lazy(() => import("./Pages/Learn/ChapterPage.jsx"));
 const FeatureRequest = lazy(() =>
 	import("./Pages/FeatureRequest/FeatureRequest.jsx")
 );
@@ -62,6 +61,7 @@ const router = createBrowserRouter(
 					<Route path="/find-buddy" element={<Buddy />} />
 					<Route path="/register-buddy" element={<RegisterBuddy />} />
 				</Route>
+				<Route path="/learn" element={<Learn />} />
 				<Route element={<ProtectedLayout />}>
 					<Route path="/analyze" element={<CodeAnalyzer />} />
 					<Route path="/sheet/:companyName" element={<Sheet />} />
@@ -74,9 +74,9 @@ const router = createBrowserRouter(
 						path="/leetcode-challenges"
 						element={<LeetcodeChallenges />}
 					/>
-					<Route path="/system-design" element={<SystemDesign />} />
+					<Route path="/learn/:subjectSlug" element={<SubjectPage />} />
 					<Route
-						path="/system-design/:slug"
+						path="/learn/:subjectSlug/:slug"
 						element={<ChapterPage />}
 					/>
 					<Route

@@ -39,7 +39,7 @@ A URL shortening service needs two endpoints:
 
 ### URL Redirecting
 How it works:
-![tinyurl example](/images/system-design/design-a-url-shortener/tinyurl-example.png)
+![tinyurl example](https://img.nextleet.com/system-design/design-a-url-shortener/tinyurl-example.webp)
 
 What's the difference between 301 and 302 statuses?
  * 301 (Permanently moved) - indicates that the URL permanently points to the new URL. This instructs the browser to bypass the tinyurl service on subsequent calls.
@@ -63,7 +63,7 @@ We'll explore the data model, hash function, URL shortening and redirection.
 In the simplified version, we're storing the URLs in a hash table. That is problematic as we'll run out of memory and also, in-memory doesn't persist across server reboot.
 
 That's why we can use a simple relational table instead:
-![url table](/images/system-design/design-a-url-shortener/url-table.png)
+![url table](https://img.nextleet.com/system-design/design-a-url-shortener/url-table.webp)
 
 ### Hash function
 The hash value consists of characters `[0-9a-zA-Z]`, which gives a max of 62 characters.
@@ -73,7 +73,7 @@ To figure out the smallest hash value we can use, we need to calculate n in `62^
 For the hash function itself, we can either use `base62 conversion` or `hash + collision detection`.
 
 In the latter case, we can use something like MD-5 or SHA256, but only taking the first 7 characters. To resolve collisions, we can reiterate \w an some padding to input string until there is no collision:
-![hash collision mechanism](/images/system-design/design-a-url-shortener/hash-collision-mechanism.png)
+![hash collision mechanism](https://img.nextleet.com/system-design/design-a-url-shortener/hash-collision-mechanism.webp)
 
 The problem with this method is that we have to query the database to detect collision. Bloom filters could help in this case.
 
@@ -91,13 +91,13 @@ Comparison between the two approaches:
 To keep our service simple, we'll use base62 encoding for the URL shortening.
 
 Here's the whole workflow:
-![url shortening deep dive](/images/system-design/design-a-url-shortener/url-shortening-deep-dive.png)
+![url shortening deep dive](https://img.nextleet.com/system-design/design-a-url-shortener/url-shortening-deep-dive.webp)
 
 To ensure our ID generator works in a distributed environment, we can use Twitter's snowflake algorithm.
 
 ## URL redirection deep dive
 We've introduced a cache as there are more reads than writes, in order to improve read performance:
-![url redirection deep dive](/images/system-design/design-a-url-shortener/url-redirection-deep-dive.png)
+![url redirection deep dive](https://img.nextleet.com/system-design/design-a-url-shortener/url-redirection-deep-dive.webp)
  * User clicks short URL
  * Load balancer forwards the request to one of the service instances
  * If shortURL is in cache, return the longURL directly
@@ -116,4 +116,4 @@ Additional talking points:
  * Web server scaling - We can easily scale the web tier by introducing more service instances as it's stateless.
  * Database scaling - Replication and sharding are a common approach to scale the data layer.
  * Analytics - Integrating analytics tracking in our URL shortener service can reap some business insights for clients such as "how many users clicked the link".
- * Availability, consistency, reliability - At the core of every distributed systems. We'd leverage concepts already discussed in [Chapter 02](/system-design/scale-from-zero-to-millions-of-users).
+ * Availability, consistency, reliability - At the core of every distributed systems. We'd leverage concepts already discussed in [Chapter 02](/learn/system-design/scale-from-zero-to-millions-of-users).

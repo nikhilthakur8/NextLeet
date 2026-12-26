@@ -39,7 +39,7 @@ Before diving into designing the system, we should ask the interviewer questions
 
 Let's estimate the QPS. If we assume that there are three steps to reach the reservation page and there is a 10% conversion rate per page,
 we can estimate that if there are 3 reservations, then there must be 30 views of reservation page and 300 views of hotel room detail page.
-![qps estimation](/images/system-design/hotel-reservation-system/qps-estimation.png)
+![qps estimation](https://img.nextleet.com/system-design/hotel-reservation-system/qps-estimation.webp)
 
 ## Step 2 - Propose High-Level Design and Get Buy-In
 We'll explore - API Design, Data model, high-level design.
@@ -99,10 +99,10 @@ Given this knowledge, we'll choose a relational database because:
  * Relational DBs can easily model the data as the structure is very clear.
 
 Here is our schema design:
-![schema design](/images/system-design/hotel-reservation-system/schema-design.png)
+![schema design](https://img.nextleet.com/system-design/hotel-reservation-system/schema-design.webp)
 
 Most fields are self-explanatory. Only field worth mentioning is the `status` field which represents the state machine of a given room:
-![status state machine](/images/system-design/hotel-reservation-system/status-state-machine.png)
+![status state machine](https://img.nextleet.com/system-design/hotel-reservation-system/status-state-machine.webp)
 
 This data model works well for a system like Airbnb, but not for hotels where users don't reserve a particular room but a room type.
 They reserve a type of room and a room number is chosen at the point of reservation.
@@ -111,7 +111,7 @@ This shortcoming will be addressed in the [Improved Data Model](#improved-data-m
 
 ### High-level Design
 We've chosen a microservice architecture for this design. It has gained great popularity in recent years:
-![high level design](/images/system-design/hotel-reservation-system/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/hotel-reservation-system/high-level-design.webp)
  * Users book a hotel room on their phone or computer
  * Admin perform administrative functions such as refunding/cancelling a payment, etc
  * CDN caches static resources such as JS bundles, images, videos, etc
@@ -149,7 +149,7 @@ POST /v1/reservations
 ```
 
 Here's the updated schema:
-![updated schema](/images/system-design/hotel-reservation-system/updated-schema.png)
+![updated schema](https://img.nextleet.com/system-design/hotel-reservation-system/updated-schema.webp)
  * room - contains information about a room
  * room_type_rate - contains information about prices for a given room type
  * reservation - records guest reservation data
@@ -212,22 +212,22 @@ There are two issues to address:
  * Multiple users try to book a room at the same time
 
 Here's a visualization of the first problem:
-![double booking single user](/images/system-design/hotel-reservation-system/double-booking-single-user.png)
+![double booking single user](https://img.nextleet.com/system-design/hotel-reservation-system/double-booking-single-user.webp)
 
 There are two approaches to solving this problem:
  * Client-side handling - front-end can disable the book button once clicked. If a user disabled javascript, however, they won't see the button becoming grayed out.
  * Idemptent API - Add an idempotency key to the API, which enables a user to execute an action once, regardless of how many times the endpoint is invoked:
-![idempotency](/images/system-design/hotel-reservation-system/idempotency.png)
+![idempotency](https://img.nextleet.com/system-design/hotel-reservation-system/idempotency.webp)
 
 Here's how this flow works:
  * A reservation order is generated once you're in the process of filling in your details and making a booking. The reservation order is generated using a globally unique identifier.
  * Submit reservation 1 using the `reservation_id` generated in the previous step.
  * If "complete booking" is clicked a second time, the same `reservation_id` is sent and the backend detects that this is a duplicate reservation.
  * The duplication is avoided by making the `reservation_id` column have a unique constraint, preventing multiple records with that id being stored in the DB.
-![unique constraint violation](/images/system-design/hotel-reservation-system/unique-constraint-violation.png)
+![unique constraint violation](https://img.nextleet.com/system-design/hotel-reservation-system/unique-constraint-violation.webp)
 
 What if there are multiple users making the same reservation?
-![double booking multiple users](/images/system-design/hotel-reservation-system/double-booking-multiple-users.png)
+![double booking multiple users](https://img.nextleet.com/system-design/hotel-reservation-system/double-booking-multiple-users.webp)
  * Let's assume the transaction isolation level is not serializable
  * User 1 and 2 attempt to book the same room at the same time.
  * Transaction 1 checks if there are enough rooms - there are
@@ -267,7 +267,7 @@ Commit
 Pessimistic locking prevents simultaneous updates by putting a lock on a record while it's being updated.
 
 This can be done in MySQL by using the `SELECT... FOR UPDATE` query, which locks the rows selected by the query until the transaction is committed.
-![pessimistic locking](/images/system-design/hotel-reservation-system/pessimistic-locking.png)
+![pessimistic locking](https://img.nextleet.com/system-design/hotel-reservation-system/pessimistic-locking.webp)
 
 Pros:
  * Prevents applications from updating data that is being changed
@@ -284,7 +284,7 @@ The author doesn't recommend this approach due to its scalability issues.
 Optimistic locking allows multiple users to attempt to update a record at the same time.
 
 There are two common ways to implement it - version numbers and timestamps. Version numbers are recommended as server clocks can be inaccurate.
-![optimistic locking](/images/system-design/hotel-reservation-system/optimistic-locking.png)
+![optimistic locking](https://img.nextleet.com/system-design/hotel-reservation-system/optimistic-locking.webp)
  * A new `version` column is added to the database table
  * Before a user modifies a database row, the version number is read
  * When the user updates the row, the version number is increased by 1 and written back to the database
@@ -308,7 +308,7 @@ This approach is very similar to optimistic locking, but the guardrails are impl
 ```
 CONSTRAINT `check_room_count` CHECK((`total_inventory - total_reserved` >= 0))
 ```
-![database constraint](/images/system-design/hotel-reservation-system/database-constraint.png)
+![database constraint](https://img.nextleet.com/system-design/hotel-reservation-system/database-constraint.webp)
 
 Pros:
  * Easy to implement
@@ -335,10 +335,10 @@ One way to scale it is by implementing database sharding - we can split the data
 
 We can shard based on `hotel_id` as all queries filter based on it.
 Assuming, QPS is 30,000, after sharding the database in 16 shards, each shard handles 1875 QPS, which is within a single MySQL cluster's load capacity.
-![database sharding](/images/system-design/hotel-reservation-system/database-sharding.png)
+![database sharding](https://img.nextleet.com/system-design/hotel-reservation-system/database-sharding.webp)
 
 We can also utilize caching for room inventory and reservations via Redis. We can set TTL so that old data can expire for days which are past.
-![inventory cache](/images/system-design/hotel-reservation-system/inventory-cache.png)
+![inventory cache](https://img.nextleet.com/system-design/hotel-reservation-system/inventory-cache.webp)
 
 The way we store an inventory is based on the `hotel_id`, `room_type_id` and `date`:
 ```
@@ -371,13 +371,13 @@ but the reservation and inventory APIs are handled by the same servicefor the re
 This is done because we want to leverage the relational database's ACID guarantees to ensure consistency.
 
 However, the interviewer might challenge this approach as it's not a pure microservice architecture, where each service has a dedicated database:
-![microservices vs monolith](/images/system-design/hotel-reservation-system/microservices-vs-monolith.png)
+![microservices vs monolith](https://img.nextleet.com/system-design/hotel-reservation-system/microservices-vs-monolith.webp)
 
 This can lead to consistency issues. In a monolithic server, we can leverage a relational DBs transaction capabilities to implement atomic operations:
-![atomicity monolith](/images/system-design/hotel-reservation-system/atomicity-monolith.png)
+![atomicity monolith](https://img.nextleet.com/system-design/hotel-reservation-system/atomicity-monolith.webp)
 
 It's more challenging, however, to guarantee this atomicity when the operation spans across multiple services:
-![microservice non atomic operation](/images/system-design/hotel-reservation-system/microservice-non-atomic-operation.png)
+![microservice non atomic operation](https://img.nextleet.com/system-design/hotel-reservation-system/microservice-non-atomic-operation.webp)
 
 There are some well-known techniques to handle these data inconsistencies:
  * Two-phase commit - a database protocol which guarantees atomic transaction commit across multiple nodes.
