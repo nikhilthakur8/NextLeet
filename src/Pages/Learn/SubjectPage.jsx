@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import chaptersBySubject from "virtual:chapters";
 import { HoverEffect } from "../../components/ui/card-hover-effect";
 import { SUBJECTS, getFolder } from "../../content/subjects";
+import { NotFound } from "../NotFound";
 import { ChapterCover } from "./components/ChapterCover";
 import { ChapterStatus } from "./components/ChapterStatus";
 import { LanguageSelect } from "./components/LanguageSelect";
@@ -15,7 +16,7 @@ import { useProgress } from "./useProgress";
 export default function SubjectPage() {
 	const { subjectSlug } = useParams();
 	const subject = SUBJECTS.find(({ slug }) => slug === subjectSlug);
-	if (!subject) return <Navigate to="/learn" replace />;
+	if (!subject) return <NotFound />;
 	return <Subject key={subject.slug} subject={subject} />;
 }
 

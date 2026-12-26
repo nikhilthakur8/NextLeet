@@ -33,8 +33,8 @@ import { Profile } from "./Pages/Profile.jsx";
 import { TermsOfService } from "./Pages/TermsOfService.jsx";
 import { QuestionRedirect } from "./Pages/QuestionRedirect.jsx";
 import { Analytics } from "@vercel/analytics/react";
-import { LeetcodeChallenges } from "./Pages/LeetcodeChallenges.jsx";
-import { Hacks } from "./Pages/HacksPage.jsx";
+import { Shortcuts } from "./Pages/Shortcuts.jsx";
+import { NotFound } from "./Pages/NotFound.jsx";
 import Upgrade from "./Pages/Upgrade.jsx";
 import { PaymentStatus } from "./Pages/PaymentStatus.jsx";
 
@@ -72,10 +72,6 @@ const router = createBrowserRouter(
 						element={<Navigate to="/insights" replace />}
 					/>
 					<Route
-						path="/leetcode-challenges"
-						element={<LeetcodeChallenges />}
-					/>
-					<Route
 						path="/learn/:subjectSlug/:slug"
 						element={<ChapterPage />}
 					/>
@@ -84,13 +80,16 @@ const router = createBrowserRouter(
 						element={<DirectQuestionTag />}
 					/>
 				</Route>
-				<Route path="/hacks" element={<Hacks />} />
+				<Route path="/shortcuts" element={<Shortcuts />} />
+				<Route
+					path="/hacks"
+					element={<Navigate to="/shortcuts" replace />}
+				/>
 				<Route path="/feature-requests" element={<FeatureRequest />} />
 				<Route
 					path="/coming-soon"
 					element={<Navigate to={"/feature-requests"} />}
 				/>
-				{/* <Route path="/customize-sheet" element={<CustomizedSheet />} /> */}
 				<Route path="/upgrade" element={<Upgrade />} />
 				<Route path="/payment-status" element={<PaymentStatus />} />
 				<Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -111,6 +110,7 @@ const router = createBrowserRouter(
 					element={<AuthCallback />}
 				/>
 				<Route path="/:id" element={<QuestionRedirect />} />
+				<Route path="*" element={<NotFound />} />
 			</Route>
 		</>
 	)

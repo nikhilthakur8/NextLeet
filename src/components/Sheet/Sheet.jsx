@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getCompanyBySlug, getCompanySheet } from "../../api/sheet";
+import { NotFound } from "../../Pages/NotFound";
 import { Question } from "./Question";
 import * as XLSX from "xlsx";
 import { Loading } from "../Loading";
@@ -50,8 +51,12 @@ export default function Sheet() {
 		company?.name ||
 		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
+	const [notFound, setNotFound] = useState(false);
 	useEffect(() => {
-		getCompanyBySlug(companyName).then(setCompany);
+		setNotFound(false);
+		getCompanyBySlug(companyName)
+			.then(setCompany)
+			.catch(({ response }) => setNotFound(response?.status === 404));
 	}, [companyName]);
 
 	useEffect(() => {
@@ -132,6 +137,7 @@ export default function Sheet() {
 		setSelectedSlug(titleSlug);
 	};
 
+	if (notFound) return <NotFound />;
 	return (
 		<div className="min-h-screen text-gray-400 pt-20 md:pt-28 px-5 md:px-12 flex flex-col gap-5">
 			{/* heading */}
