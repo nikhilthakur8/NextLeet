@@ -20,7 +20,7 @@ export const CustomButton = ({
 
 	return (
 		<Tag
-			className={`whitespace-nowrap cursor-pointer text-xs md:text-base font-semibold py-2 px-4 rounded-lg flex items-center justify-center transition-colors duration-200 ease-in-out ${variantClass} ${className}`}
+			className={`whitespace-nowrap cursor-pointer text-xs md:text-base font-semibold py-2 px-4 rounded-lg flex items-center justify-center transition-colors duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed ${variantClass} ${className}`}
 			{...props}
 		>
 			{children}
