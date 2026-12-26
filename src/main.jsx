@@ -36,11 +36,14 @@ import { QuestionRedirect } from "./Pages/QuestionRedirect.jsx";
 import { Analytics } from "@vercel/analytics/react";
 import { LeetcodeChallenges } from "./Pages/LeetcodeChallenges.jsx";
 import { Hacks } from "./Pages/HacksPage.jsx";
-import { SystemDesign } from "./Pages/SystemDesign/SystemDesign.jsx";
 import Upgrade from "./Pages/Upgrade.jsx";
 import { PaymentStatus } from "./Pages/PaymentStatus.jsx";
 
 // heavy components
+const SystemDesign = lazy(() =>
+	import("./Pages/SystemDesign/SystemDesign.jsx")
+);
+const ChapterPage = lazy(() => import("./Pages/SystemDesign/ChapterPage.jsx"));
 const FeatureRequest = lazy(() =>
 	import("./Pages/FeatureRequest/FeatureRequest.jsx")
 );
@@ -72,9 +75,10 @@ const router = createBrowserRouter(
 						path="/leetcode-challenges"
 						element={<LeetcodeChallenges />}
 					/>
+					<Route path="/system-design" element={<SystemDesign />} />
 					<Route
-						path="/system-design/:slug?"
-						element={<SystemDesign />}
+						path="/system-design/:slug"
+						element={<ChapterPage />}
 					/>
 					<Route
 						path="/problems/:titleSlug/*"
