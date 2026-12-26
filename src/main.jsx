@@ -62,6 +62,7 @@ const router = createBrowserRouter(
 					<Route path="/register-buddy" element={<RegisterBuddy />} />
 				</Route>
 				<Route path="/learn" element={<Learn />} />
+				<Route path="/learn/:subjectSlug" element={<SubjectPage />} />
 				<Route element={<ProtectedLayout />}>
 					<Route path="/analyze" element={<CodeAnalyzer />} />
 					<Route path="/sheet/:companyName" element={<Sheet />} />
@@ -74,7 +75,6 @@ const router = createBrowserRouter(
 						path="/leetcode-challenges"
 						element={<LeetcodeChallenges />}
 					/>
-					<Route path="/learn/:subjectSlug" element={<SubjectPage />} />
 					<Route
 						path="/learn/:subjectSlug/:slug"
 						element={<ChapterPage />}
