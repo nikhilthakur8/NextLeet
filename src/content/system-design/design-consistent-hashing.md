@@ -28,41 +28,41 @@ For example, K=100, N=10 -> 10 re-mappings, compared to close to 100 in the norm
 
 ## Hash space and hash ring
 A hash ring is a visualization of the possible key space of a given hash algorithm, which is combined into a ring-like structure:
-![hash ring](/images/system-design/design-consistent-hashing/hash-ring.png)
+![hash ring](https://img.nextleet.com/system-design/design-consistent-hashing/hash-ring.webp)
 
 ## Hash servers
 Using the same hash function for the requests, we map the servers based on server IP or name onto the hash ring:
-![hash servers](/images/system-design/design-consistent-hashing/hash-servers.png)
+![hash servers](https://img.nextleet.com/system-design/design-consistent-hashing/hash-servers.webp)
 
 ## Hash keys
 The hashes of the requests also get resolved somewhere along the hash ring. Notice that we're not using the modulo operator in this case:
-![hash keys](/images/system-design/design-consistent-hashing/hash-keys.png)
+![hash keys](https://img.nextleet.com/system-design/design-consistent-hashing/hash-keys.webp)
 
 ## Server lookup
 Now, to determine which server is going to serve each request, we go clockwise from the request's hash until we reach the first server hash:
-![server lookup](/images/system-design/design-consistent-hashing/server-lookup.png)
+![server lookup](https://img.nextleet.com/system-design/design-consistent-hashing/server-lookup.webp)
 
 ## Add a server
 Via this approach, adding a new server causes only one of the requests to get remapped to a new server:
-![add server scenario](/images/system-design/design-consistent-hashing/add-server-scenario.png)
+![add server scenario](https://img.nextleet.com/system-design/design-consistent-hashing/add-server-scenario.webp)
 
 ## Remove a server
 Likewise, removing a server causes only a single request to get remapped:
-![remove server scenario](/images/system-design/design-consistent-hashing/remove-server-scenario.png)
+![remove server scenario](https://img.nextleet.com/system-design/design-consistent-hashing/remove-server-scenario.webp)
 
 ## Two issues in the basic approach
 The first problem with this approach is that hash partitions can be uneven across servers:
-![hash partitions](/images/system-design/design-consistent-hashing/hash-partitions.png)
+![hash partitions](https://img.nextleet.com/system-design/design-consistent-hashing/hash-partitions.webp)
 
 The second problem derives from the first - it is possible that requests are unevenly distributed across servers:
-![uneven request distribution](/images/system-design/design-consistent-hashing/uneven-request-distribution.png)
+![uneven request distribution](https://img.nextleet.com/system-design/design-consistent-hashing/uneven-request-distribution.webp)
 
 ## Virtual nodes
 To solve this issue, we can map a servers on the hash ring multiple times, creating virtual nodes and assigning multiple partitions to the same server:
-![virtual nodes](/images/system-design/design-consistent-hashing/virtual-nodes.png)
+![virtual nodes](https://img.nextleet.com/system-design/design-consistent-hashing/virtual-nodes.webp)
 
 Now, a request is mapped to the closest virtual node on the hash ring:
-![virtual node request mapping](/images/system-design/design-consistent-hashing/virtual-node-request-mapping.png)
+![virtual node request mapping](https://img.nextleet.com/system-design/design-consistent-hashing/virtual-node-request-mapping.webp)
 
 The more virtual nodes we have, the more evenly distributed the requests will be.
 

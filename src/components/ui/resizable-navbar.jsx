@@ -100,7 +100,7 @@ export const NavItems = ({ items, className, onItemClick }) => {
 					)}
 					<span className="relative z-20">{item.name}</span>
 					{item.isNew && (
-						<NewBadge className={"md:text-xs top-2 -rotate-12"}>
+						<NewBadge className={"md:text-xs md:px-1.5 md:py-0 top-2 -ml-4 -rotate-12"}>
 							New
 						</NewBadge>
 					)}

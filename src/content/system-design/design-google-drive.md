@@ -60,7 +60,7 @@ We'll start from:
  * Storage system to store the files
 
 Example storage we could use:
-![storage example](/images/system-design/design-google-drive/storage-example.png)
+![storage example](https://img.nextleet.com/system-design/design-google-drive/storage-example.webp)
 
 ### APIs
 **Upload file:**
@@ -98,12 +98,12 @@ All the APIs require authentication and use HTTPS.
 As more files are uploaded, at some point, you reach your storage's capacity.
 
 One option to scale your storage server is by implementing sharing - each user's data is stored on separate servers:
-![sharding example](/images/system-design/design-google-drive/sharding-example.png)
+![sharding example](https://img.nextleet.com/system-design/design-google-drive/sharding-example.webp)
 
 This solves your issue but you're still worried about potential data loss.
 
 A good option to address that is to use an off-the-shelf solution like Amazon S3 which offers replication (same-region/cross-region) out of the box:
-![amazon s3](/images/system-design/design-google-drive/amazon-s3.png)
+![amazon s3](https://img.nextleet.com/system-design/design-google-drive/amazon-s3.webp)
 
 Other areas you could improve:
  * Load balancing - this ensures evenly distributed network traffic to your web server replicas.
@@ -112,19 +112,19 @@ Other areas you could improve:
  * File storage - Amazon S3 for storage. To ensure availability and durability, files are replicated in two separate geographical regions.
 
 Here's the updated design:
-![updated simple design](/images/system-design/design-google-drive/updated-simple-design.png)
+![updated simple design](https://img.nextleet.com/system-design/design-google-drive/updated-simple-design.webp)
 
 ### Sync conflicts
 Once the user base grows sufficiently, sync conflicts are unavoidable.
 
 To address this, we can apply a strategy where the first who manages to modify a file first wins:
-![sync conflict](/images/system-design/design-google-drive/sync-conflict.png)
+![sync conflict](https://img.nextleet.com/system-design/design-google-drive/sync-conflict.webp)
 
 What happens once you get a conflict? We generate a second version of the file which represents the alternative file version and it's up to the user to merge it:
-![sync conflict example](/images/system-design/design-google-drive/sync-conflict-example.png)
+![sync conflict example](https://img.nextleet.com/system-design/design-google-drive/sync-conflict-example.webp)
 
 ### High-level design
-![high level design](/images/system-design/design-google-drive/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/design-google-drive/high-level-design.webp)
  * User uses the application through a browser or a mobile app
  * Block servers upload files to cloud storage. Block storage is a technology which allows you to split a big file in blocks and store the blocks in a backing storage. Dropbox, for example, stores blocks of size 4mb.
  * Cloud storage - a file split into multiple blocks is stored in cloud storage
@@ -153,10 +153,10 @@ Two optimizations we're going to explore:
  * Compression - applying compression on blocks can significantly reduce data size. Different algorithms are suitable for different file types, eg for text files, we'll use gzip/bzip2.
 
 Apart from splitting files in blocks, the block servers also apply encryption prior to storing files in file storage:
-![block servers deep dive](/images/system-design/design-google-drive/block-servers-deep-dive.png)
+![block servers deep dive](https://img.nextleet.com/system-design/design-google-drive/block-servers-deep-dive.webp)
 
 Example delta sync:
-![delta sync](/images/system-design/design-google-drive/delta-sync.png)
+![delta sync](https://img.nextleet.com/system-design/design-google-drive/delta-sync.webp)
 
 ### High consistency requirement
 Our system requires strong consistency as it's unacceptable to show different versions of a file to different people.
@@ -170,7 +170,7 @@ For the database, strong consistency is guaranteed as long as we use a relationa
 
 ### Metadata database
 Here's a simplified table schema for the metadata db (only interesting fields are shown):
-![metadata db deep dive](/images/system-design/design-google-drive/metadata-db-deep-dive.png)
+![metadata db deep dive](https://img.nextleet.com/system-design/design-google-drive/metadata-db-deep-dive.webp)
  * User table contains basic information about the user such as username, email, profile photo, etc.
  * Device table stores device info. Push_id is used for sending push notifications. Users can have multiple devices.
  * Namespace - root directory of a user
@@ -179,7 +179,7 @@ Here's a simplified table schema for the metadata db (only interesting fields ar
  * Block - stores everything related to a file block. A file version can be reconstructed by joining all blocks in the correct version.
 
 ### Upload flow
-![upload flow](/images/system-design/design-google-drive/upload-flow.png)
+![upload flow](https://img.nextleet.com/system-design/design-google-drive/upload-flow.webp)
 
 In the above flow, two requests are sent in parallel - updating file metadata and uploading the file to cloud storage.
 
@@ -202,7 +202,7 @@ Download flow is triggered when file is added or edited elsewhere. Client is not
  * New changes are cached until user comes online if offline at the moment
 
 Once a client is notified of the changes, it requests the file metadata and then downloads the blocks to reconstruct the file:
-![download flow](/images/system-design/design-google-drive/download-flow.png)
+![download flow](https://img.nextleet.com/system-design/design-google-drive/download-flow.webp)
  * Notification service informs client 2 of file changes
  * Client 2 fetches metadata from API servers
  * API servers fetch metadata from metadata DB

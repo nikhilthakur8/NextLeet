@@ -11,7 +11,7 @@ We'll design an electronic stock exchange in this chapter.
 Its basic function is to efficiently match buyers and sellers.
 
 Major stock exchanges are NYSE, NASDAQ, among others.
-![world stock exchanges](/images/system-design/stock-exchange/world-stock-exchanges.png)
+![world stock exchanges](https://img.nextleet.com/system-design/stock-exchange/world-stock-exchanges.webp)
 
 ## Step 1 - Understand the Problem and Establish Design scope
  * Candidate: Which securities are we going to trade? Stocks, options or futures?
@@ -66,16 +66,16 @@ Prices:
 The US market has three tiers of price quotes - L1, L2, L3.
 
 L1 market data contains best bid/ask prices and quantities:
-![l1 price](/images/system-design/stock-exchange/l1-price.png)
+![l1 price](https://img.nextleet.com/system-design/stock-exchange/l1-price.webp)
 
 L2 includes more price levels:
-![l2 price](/images/system-design/stock-exchange/l2-price.png)
+![l2 price](https://img.nextleet.com/system-design/stock-exchange/l2-price.webp)
 
 L3 shows levels and queued quantity at each level:
-![l3 price](/images/system-design/stock-exchange/l3-price.png)
+![l3 price](https://img.nextleet.com/system-design/stock-exchange/l3-price.webp)
 
 A candlestick shows the market open and close price, as well as the highest and lowest prices in the given interval:
-![candlestick](/images/system-design/stock-exchange/candlestick.png)
+![candlestick](https://img.nextleet.com/system-design/stock-exchange/candlestick.webp)
 
 FIX is a protocol for exchanging securities transaction information, used by most vendors. Example securities transaction:
 ```
@@ -83,7 +83,7 @@ FIX is a protocol for exchanging securities transaction information, used by mos
 ```
 
 ### High-level design
-![high level design](/images/system-design/stock-exchange/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/stock-exchange/high-level-design.webp)
 
 Trade flow:
  * Client places order via trading interface
@@ -115,7 +115,7 @@ The matching engine is at its heart, also called the cross engine. Primary respo
  * Matches must be produced in a deterministic order. Foundational for high availability
 
 Next is the sequencer - it is the key component making the matching engine deterministic by stamping each inbound order and outbound fill with a sequence ID.
-![sequencer](/images/system-design/stock-exchange/sequencer.png)
+![sequencer](https://img.nextleet.com/system-design/stock-exchange/sequencer.webp)
 
 We stamp inbound orders and outbound fills for several reasons:
  * timeliness and fairness
@@ -135,22 +135,22 @@ The order manager's responsibilities:
 The main challenge with implementing the order manager is the state transition management. Event sourcing is one viable solution (discussed in deep dive).
 
 Finally, the client gateway receives orders from users and sends them to the order manager. Its responsibilities:
-![client gateway](/images/system-design/stock-exchange/client-gateway.png)
+![client gateway](https://img.nextleet.com/system-design/stock-exchange/client-gateway.webp)
 
 Since the client gateway is on the critical path, it should stay lightweight.
 
 There can be multiple client gateways for different clients. Eg a colo engine is a trading engine server, rented by the broker in the exchange's data center:
-![client gateways](/images/system-design/stock-exchange/client-gateways.png)
+![client gateways](https://img.nextleet.com/system-design/stock-exchange/client-gateways.webp)
 
 #### Market data flow
 The market data publisher receives executions from the matching engine and builds the order book/candlestick charts from the execution stream.
 
 That data is sent to the data service, which is responsible for showing the aggregated data to subscribers:
-![market data](/images/system-design/stock-exchange/market-data.png)
+![market data](https://img.nextleet.com/system-design/stock-exchange/market-data.webp)
 
 #### Reporting flow
 The reporter is not on the critical path, but it is an important component nevertheless.
-![reporting flow](/images/system-design/stock-exchange/reporting-flow.png)
+![reporting flow](https://img.nextleet.com/system-design/stock-exchange/reporting-flow.webp)
 
 It is responsible for trading history, tax reporting, compliance reporting, settlements, etc.
 Latency is not a critical requirement for the reporting flow. Accuracy and compliance are more important.
@@ -248,7 +248,7 @@ This data doesn't change frequently, it is primarily used for rendering in a UI.
 An order represents an instruction for a buy/sell order. Executions are outbound matched result.
 
 Here's the data model:
-![product order execution data model](/images/system-design/stock-exchange/product-order-execution-data-model.png)
+![product order execution data model](https://img.nextleet.com/system-design/stock-exchange/product-order-execution-data-model.webp)
 
 We encounter orders and executions in all of our three flows:
  * in the critical path, they are processed in-memory for high performance. They are stored and recovered from the sequencer.
@@ -265,7 +265,7 @@ An efficient data structure for this model, needs to satisfy:
  * iterate through price levels
 
 Example order book execution:
-![order book execution](/images/system-design/stock-exchange/order-book-execution.png)
+![order book execution](https://img.nextleet.com/system-design/stock-exchange/order-book-execution.webp)
 
 After fulfilling this large order, the price increases as the bid/ask spread widens.
 
@@ -295,7 +295,7 @@ For a more efficient implementation, we can use a doubly-linked list instead of 
  * Placing a new order is O(1), because we're adding an order to the tail of the list.
  * Matching an order is O(1), because we are deleting an order from the head
  * Canceling an order means deleting an order from the order book. We utilize `orderMap` for O(1) lookup and O(1) delete (due to the `Order` having a reference to the previous element in the list).
-![order book impl](/images/system-design/stock-exchange/order-book-impl.png)
+![order book impl](https://img.nextleet.com/system-design/stock-exchange/order-book-impl.webp)
 
 This data structure is also used in the market data services to reconstruct the order book.
 
@@ -342,10 +342,10 @@ If we follow the original design, there are several bottlenecks - network latenc
 With such a design we can achieve tens of milliseconds end to end latency. We want to achieve tens of microseconds instead.
 
 Hence, we'll put everything on one server and processes are going to communicate via mmap as an event store:
-![mmap bus](/images/system-design/stock-exchange/mmap-bus.png)
+![mmap bus](https://img.nextleet.com/system-design/stock-exchange/mmap-bus.webp)
 
 Another optimization is using an application loop (while loop executing mission-critical tasks), pinned to the same CPU to avoid context switching:
-![application loop](/images/system-design/stock-exchange/application-loop.png)
+![application loop](https://img.nextleet.com/system-design/stock-exchange/application-loop.webp)
 
 Another side effect of using an application loop is that there is no lock contention - multiple threads fighting for the same resource.
 
@@ -354,15 +354,15 @@ Let's now explore how mmap works - it is a UNIX syscall, which maps a file on di
 One trick we can use is creating the file in `/dev/shm`, which stands for "shared memory". Hence, we have no disk access at all.
 
 ### Event sourcing
-Event sourcing is discussed in-depth in the [digital wallet chapter](/system-design/digital-wallet). Reference it for all the details.
+Event sourcing is discussed in-depth in the [digital wallet chapter](/learn/system-design/digital-wallet). Reference it for all the details.
 
 In a nutshell, instead of storing current states, we store immutable state transitions:
-![event sourcing](/images/system-design/stock-exchange/event-sourcing.png)
+![event sourcing](https://img.nextleet.com/system-design/stock-exchange/event-sourcing.webp)
  * On the left - traditional schema
  * On the right - event source schema
 
 Here's how our design looks like thus far:
-![design so far](/images/system-design/stock-exchange/design-so-far.png)
+![design so far](https://img.nextleet.com/system-design/stock-exchange/design-so-far.webp)
  * external domain interacts with our client gateway using the FIX protocol
  * Order manager receives the new order event, validates it and adds it to its internal state. Order is then sent to matching core
  * If order is matched, the `OrderFilledEvent` is generated and sent over mmap
@@ -371,7 +371,7 @@ Here's how our design looks like thus far:
 One additional optimizations - all components hold a copy of the order manager, which is packaged as a library to avoid extra calls for managing orders
 
 The sequencer in this design, changes to not be an event store, but be a single writer, sequencing events before forwarding them to the event store:
-![sequencer deep dive](/images/system-design/stock-exchange/sequencer-deep-dive.png)
+![sequencer deep dive](https://img.nextleet.com/system-design/stock-exchange/sequencer-deep-dive.webp)
 
 ### High availability
 We aim for 99.99% availability - only 8.64s of downtime per day.
@@ -383,7 +383,7 @@ To achieve that, we have to identify single-point-of-failures in the exchange ar
 Stateless services such as the client gateway can easily be horizontally scaled by adding more servers.
 
 For stateful components, we can process inbound events, but not publish outbound events if we're not the leader:
-![leader election](/images/system-design/stock-exchange/leader-election.png)
+![leader election](https://img.nextleet.com/system-design/stock-exchange/leader-election.webp)
 
 To detect the primary replica being down, we can send heartbeats to detect that its non-functional.
 
@@ -409,10 +409,10 @@ How to address these:
  * leader-election can be used (eg Raft) to determine which replica becomes the leader in the event of the primary going down
 
 Example of how replication works across different servers:
-![replication across servers](/images/system-design/stock-exchange/replication-across-servers.png)
+![replication across servers](https://img.nextleet.com/system-design/stock-exchange/replication-across-servers.webp)
 
 Example leader-election terms:
-![leader election terms](/images/system-design/stock-exchange/leader-election-terms.png)
+![leader election terms](https://img.nextleet.com/system-design/stock-exchange/leader-election-terms.webp)
 
 For details on how Raft works, [check this out](https://thesecretlivesofdata.com/raft/)
 
@@ -482,7 +482,7 @@ This matching algorithm uses the FIFO algorithm for determining which orders at 
 Functional determinism is guaranteed via the sequencer technique we used.
 
 The actual time when the event happens doesn't matter:
-![determinism](/images/system-design/stock-exchange/determinism.png)
+![determinism](https://img.nextleet.com/system-design/stock-exchange/determinism.webp)
 
 Latency determinism is something we have to track. We can calculate it based on monitoring 99 or 99.99 percentile latency.
 
@@ -492,7 +492,7 @@ Things which can cause latency spikes are garbage collector events in eg Java.
 The market data publisher receives matched results from the matching engine and rebuilds the order book and candlestick charts based on them.
 
 We only keep part of the candlesticks as we don't have infinite memory. Clients can choose how much granular info they want. More granular info might require a higher price:
-![market data publisher](/images/system-design/stock-exchange/market-data-publisher.png)
+![market data publisher](https://img.nextleet.com/system-design/stock-exchange/market-data-publisher.webp)
 
 A ring buffer (aka circular buffer) is a fixed-size queue with the head connected to the tail. The space is preallocated to avoid allocations. The data structure is also lock-free.
 

@@ -9,7 +9,7 @@ video: "8ByEyCd-MEM"
 Payment platforms usually have a wallet service, where they allow clients to store funds within the application, which they can withdraw later.
 
 You can also use it to pay for goods & services or transfer money to other users, who use the digital wallet service. That can be faster and cheaper than doing it via normal payment rails.
-![digital wallet](/images/system-design/digital-wallet/digital-wallet.png)
+![digital wallet](https://img.nextleet.com/system-design/digital-wallet/digital-wallet.webp)
 
 ## Step 1 - Understand the Problem and Establish Design Scope
  * Candidate: Should we only focus on transfers between digital wallets? Should we support any other operations?
@@ -78,16 +78,16 @@ Int myPartition = accountID.hashCode() % partitionNumber;
 Zookeeper can be used to store the number of partitions and addresses of redis nodes as it's a highly-available configuration storage.
 
 Finally, a wallet service is a stateless service responsible for carrying out transfer operations. It can easily scale horizontally:
-![wallet service](/images/system-design/digital-wallet/wallet-service.png)
+![wallet service](https://img.nextleet.com/system-design/digital-wallet/wallet-service.webp)
 
 Although this solution addresses scalability concerns, it doesn't allow us to execute balance transfers atomically.
 
 ### Distributed transactions
 One approach for handling transactions is to use the two-phase commit protocol on top of standard, sharded relational databases:
-![distributed transactions relational dbs](/images/system-design/digital-wallet/distributed-transactions-relational-dbs.png)
+![distributed transactions relational dbs](https://img.nextleet.com/system-design/digital-wallet/distributed-transactions-relational-dbs.webp)
 
 Here's how the two-phase commit (2PC) protocol works:
-![2pc protocol](/images/system-design/digital-wallet/2pc-protocol.png)
+![2pc protocol](https://img.nextleet.com/system-design/digital-wallet/2pc-protocol.webp)
  * Coordinator (wallet service) performs read and write operations on multiple databases as normal
  * When application is ready to commit the transaction, coordinator asks all databases to prepare it
  * If all databases replied with a "yes", then the coordinator asks the databases to commit the transaction.
@@ -112,17 +112,17 @@ Here's how TC/C works in phases:
 |       | Cancel    | Balance change: +$1 | Do Nothing          |
 
 Phase 1 - try:
-![try phase](/images/system-design/digital-wallet/try-phase.png)
+![try phase](https://img.nextleet.com/system-design/digital-wallet/try-phase.webp)
  * coordinator starts local transaction in A's DB to reduce A's balance by 1$
  * C's DB is given a NOP instruction, which does nothing
 
 Phase 2a - confirm:
-![confirm phase](/images/system-design/digital-wallet/confirm-phase.png)
+![confirm phase](https://img.nextleet.com/system-design/digital-wallet/confirm-phase.webp)
  * if both DBs replied with "yes", confirm phase starts.
  * A's DB receives NOP, whereas C's DB is instructed to increase C's balance by 1$ (local transaction)
 
 Phase 2b - cancel:
-![cancel phase](/images/system-design/digital-wallet/cancel-phase.png)
+![cancel phase](https://img.nextleet.com/system-design/digital-wallet/cancel-phase.webp)
  * If any of the operations in phase 1 fails, the cancel phase starts.
  * A's DB is instructed to increase A's balance by 1$, C's DB receives NOP
 
@@ -141,7 +141,7 @@ Other properties of TC/C:
 ### TC/C Failure modes
 If the coordinator dies mid-flight, it needs to recover its intermediary state.
 That can be done by maintaining phase status tables, atomically updated within the database shards:
-![phase status tables](/images/system-design/digital-wallet/phase-status-tables.png)
+![phase status tables](https://img.nextleet.com/system-design/digital-wallet/phase-status-tables.webp)
 
 What does that table contain:
  * ID and content of distributed transaction
@@ -151,7 +151,7 @@ What does that table contain:
  * out-of-order flag (explained later)
 
 One caveat when using TC/C is that there is a brief moment where the account states are inconsistent with each other while a distributed transaction is in-flight:
-![unbalanced state](/images/system-design/digital-wallet/unbalanced-state.png)
+![unbalanced state](https://img.nextleet.com/system-design/digital-wallet/unbalanced-state.webp)
 
 This is fine as long as we always recover from this state and that users cannot use the intermediary state to eg spend it.
 This is guaranteed by always executing deductions prior to additions.
@@ -164,7 +164,7 @@ This is guaranteed by always executing deductions prior to additions.
 Note that choice 3 from table above is invalid because we cannot guarantee atomic execution of transactions across different databases without relying on 2PC.
 
 One edge-case to address is out of order execution:
-![out of order execution](/images/system-design/digital-wallet/out-of-order-execution.png)
+![out of order execution](https://img.nextleet.com/system-design/digital-wallet/out-of-order-execution.webp)
 
 It is possible that a database receives a cancel operation, before receiving a try. This edge case can be handled by adding an out of order flag in our phase status table.
 When we receive a try operation, we first check if the out of order flag is set and if so, a failure is returned.
@@ -176,7 +176,7 @@ Here's how it works:
  * all operations are ordered in a sequence. All operations are independent in their own databases.
  * operations are executed from first to last
  * when an operation fails, the entire process starts to roll back until the beginning with compensating operations
-![saga](/images/system-design/digital-wallet/saga.png)
+![saga](https://img.nextleet.com/system-design/digital-wallet/saga.webp)
 
 How do we coordinate the workflow? There are two approaches we can take:
  * Choreography - all services involved in a saga subscribe to the related events and do their part in the saga
@@ -218,16 +218,16 @@ It consists of four concepts:
  * state - what has changed as a result of an event. Eg a key-value store between account and their balances.
  * state machine - drives the event sourcing process. It mainly validates commands and applies events to update the system state.
    * the state machine should be deterministic, hence, it shouldn't read external IO or rely on randomness.
-![event sourcing](/images/system-design/digital-wallet/event-sourcing.png)
+![event sourcing](https://img.nextleet.com/system-design/digital-wallet/event-sourcing.webp)
 
 Here's a dynamic view of event sourcing:
-![dynamic event sourcing](/images/system-design/digital-wallet/dynamic-event-sourcing.png)
+![dynamic event sourcing](https://img.nextleet.com/system-design/digital-wallet/dynamic-event-sourcing.webp)
 
 For our wallet service, the commands are balance transfer requests. We can put them in a FIFO queue, such as Kafka:
-![command queue](/images/system-design/digital-wallet/command-queue.png)
+![command queue](https://img.nextleet.com/system-design/digital-wallet/command-queue.webp)
 
 Here's the full picture:
-![wallet service state machine](/images/system-design/digital-wallet/wallet-service-state-macghine.png)
+![wallet service state machine](https://img.nextleet.com/system-design/digital-wallet/wallet-service-state-macghine.webp)
  * state machine reads commands from the command queue
  * balance state is read from the database
  * command is validated. If valid, two events for each of the accounts is generated
@@ -237,7 +237,7 @@ The main advantage of using event sourcing is its reproducibility. In this desig
 
 Historical balances can always be reconstructed by replaying events from the beginning.
 Because the event list is immutable and the state machine is deterministic, we are guaranteed to succeed in replaying any of the intermediary states.
-![historical states](/images/system-design/digital-wallet/historical-states.png)
+![historical states](https://img.nextleet.com/system-design/digital-wallet/historical-states.webp)
 
 All audit-related questions asked in the beginning of the section can be addressed by relying on event sourcing:
  * Do we know the account balance at any given time? - events can be replayed from the start until the point which we are interested in
@@ -245,7 +245,7 @@ All audit-related questions asked in the beginning of the section can be address
  * How do we prove the system logic is correct after a code change? - we can run different versions of the code against the events and verify their results are identical
 
 Answering client queries about their balance can be addressed using the CQRS architecture - there can be multiple read-only state machines which are responsible for querying the historical state, based on the immutable events list:
-![cqrs architecture](/images/system-design/digital-wallet/cqrs-architecture.png)
+![cqrs architecture](https://img.nextleet.com/system-design/digital-wallet/cqrs-architecture.webp)
 
 ## Step 3 - Design Deep Dive
 In this section we'll explore some performance optimizations as we're still required to scale to 1mil TPS.
@@ -258,16 +258,16 @@ This avoids the network latency and also, since we're only doing appends, that o
 The next optimization is to cache recent commands and events in-memory in order to save the time of loading them back from disk.
 
 At a low-level, we can achieve the aforementioned optimizations by leveraging a command called mmap, which stores data in local disk as well as cache it in-memory:
-![mmap optimization](/images/system-design/digital-wallet/mmap-optimization.png)
+![mmap optimization](https://img.nextleet.com/system-design/digital-wallet/mmap-optimization.webp)
 
 The next optimization we can do is also store state in the local file system using SQLite - a file-based local relational database. RocksDB is also another good option.
 
 For our purposes, we'll choose RocksDB because it uses a log-structured merge-tree (LSM), which is optimized for write operations.
 Read performance is optimized via caching.
-![rocks db approach](/images/system-design/digital-wallet/rocks-db-approach.png)
+![rocks db approach](https://img.nextleet.com/system-design/digital-wallet/rocks-db-approach.webp)
 
 To optimize the reproducibility, we can periodically save snapshots to disk so that we don't have to reproduce a given state from the very beginning every time. We could store snapshots as large binary files in distributed file storage, eg HDFS:
-![snapshot approach](/images/system-design/digital-wallet/snapshot-approach.png)
+![snapshot approach](https://img.nextleet.com/system-design/digital-wallet/snapshot-approach.webp)
 
 ### Reliable high-performance event sourcing
 All the optimizations done so far are great, but they make our service stateful. We need to introduce some form of replication for reliability purposes.
@@ -285,7 +285,7 @@ To achieve this, we can employ a consensus algorithm, such as Raft.
 
 With Raft, there is a leader who is active and there are followers who are passive. If a leader dies, one of the followers picks up.
 As long as more than half of the nodes are up, the system continues running.
-![raft replication](/images/system-design/digital-wallet/raft-replication.png)
+![raft replication](https://img.nextleet.com/system-design/digital-wallet/raft-replication.webp)
 
 With this approach, all nodes update the state, based on the events list. Raft ensures leader and followers have the same events list.
 
@@ -297,18 +297,18 @@ Some limitations we have to tackle:
  * In the CQRS architecture, the request/response flow is slow. A client would need to periodically poll the system to learn when their wallet has been updated
 
 Polling is not real-time, hence, it can take a while for a user to learn about an update in their balance. Also, it can overload the query services if the polling frequency is too high:
-![polling approach](/images/system-design/digital-wallet/polling-approach.png)
+![polling approach](https://img.nextleet.com/system-design/digital-wallet/polling-approach.webp)
 
 To mitigate the system load, we can introduce a reverse proxy, which sends commands on behalf of the user and polls for response on their behalf:
-![reverse proxy](/images/system-design/digital-wallet/reverse-proxy.png)
+![reverse proxy](https://img.nextleet.com/system-design/digital-wallet/reverse-proxy.webp)
 
 This alleviates the system load as we could fetch data for multiple users using a single request, but it still doesn't solve the real-time receipt requirement.
 
 One final change we could do is make the read-only state machines push responses back to the reverse proxy once it's available. This can give the user the sense that updates happen real-time:
-![push state machines](/images/system-design/digital-wallet/push-state-machines.png)
+![push state machines](https://img.nextleet.com/system-design/digital-wallet/push-state-machines.webp)
 
 Finally, to scale the system even further, we can shard the system into multiple raft groups, where we implement distributed transactions on top of them using an orchestrator either via TC/C or Sagas:
-![sharded raft groups](/images/system-design/digital-wallet/sharded-raft-groups.png)
+![sharded raft groups](https://img.nextleet.com/system-design/digital-wallet/sharded-raft-groups.webp)
 
 Here's an example lifecycle of a balance transfer request in our final system:
  * User A sends a distributed transaction to the Saga coordinator with two operations - `A-1` and `C+1`.

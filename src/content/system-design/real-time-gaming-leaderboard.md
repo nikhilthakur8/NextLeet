@@ -7,7 +7,7 @@ video: "UerkzwZ_zSY"
 ---
 
 We are going to design a leaderboard for an online mobile game:
-![leaderboard](/images/system-design/real-time-gaming-leaderboard/leaderboard.png)
+![leaderboard](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/leaderboard.webp)
 
 ## Step 1 - Understand the Problem and Establish Design Scope
  * Candidate: How is the score calculated for the leaderboard?
@@ -100,14 +100,14 @@ Example response:
 ```
 
 ### High-level architecture
-![high level architecture](/images/system-design/real-time-gaming-leaderboard/high-level-architecture.png)
+![high level architecture](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/high-level-architecture.webp)
  * When a player wins a game, client sends a request to the game service
  * Game service validates if win is valid and calls the leaderboard service to update the player's score
  * Leaderboard service updates the user's score in the leaderboard store
  * Player makes a call to leaderboard service to fetch leaderboard data, eg top 10 players and given player's rank
 
 An alternative design which was considered is the client updating their score directly within the leaderboard service:
-![alternative design](/images/system-design/real-time-gaming-leaderboard/alternative-design.png)
+![alternative design](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/alternative-design.webp)
 
 This option is not secure as it's susceptible to man-in-the-middle attacks. Players can put a proxy and change their score as they please.
 
@@ -115,7 +115,7 @@ One additional caveat is that for games, where the game logic is managed by the 
 Servers do it automatically for them based on the game logic.
 
 One additional consideration is whether we should put a message queue between the game server and the leaderboard service. This would be useful if other services are interested in game results, but that is not an explicit requirement in the interview so far, hence it's not included in the design:
-![message queue based comm](/images/system-design/real-time-gaming-leaderboard/message-queue-based-comm.png)
+![message queue based comm](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/message-queue-based-comm.webp)
 
 ### Data models
 Let's discuss the options we have for storing leaderboard data - relational DBs, Redis, NoSQL.
@@ -126,12 +126,12 @@ The NoSQL solution is discussed in the deep dive section.
 If the scale doesn't matter and we don't have that many users, a relational DB serves our quite well.
 
 We can start from a simple leaderboard table, one for each month (personal note - this doesn't make sense. You can just add a `month` column and avoid the headache of maintaining new tables each month):
-![leaderboard table](/images/system-design/real-time-gaming-leaderboard/leaderboard-table.png)
+![leaderboard table](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/leaderboard-table.webp)
 
 There is additional data to include in there, but that is irrelevant to the queries we'd run, so it's omitted.
 
 What happens when a user wins a point?
-![user wins point](/images/system-design/real-time-gaming-leaderboard/user-wins-point.png)
+![user wins point](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/user-wins-point.webp)
 
 If a user doesn't exist in the table yet, we need to insert them first:
 ```
@@ -144,7 +144,7 @@ UPDATE leaderboard set score=score + 1 where user_id='mary1934';
 ```
 
 How do we find the top players of a leaderboard?
-![find leaderboard position](/images/system-design/real-time-gaming-leaderboard/find-leaderboard-position.png)
+![find leaderboard position](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/find-leaderboard-position.webp)
 
 We can run the following query:
 ```
@@ -172,16 +172,16 @@ Redis is an in-memory data store, which is fast as it works in-memory and has a 
 
 A sorted set is a data structure similar to sets in programming languages, which allows you to keep a data structure sorted by a given criteria.
 Internally, it is implemented using a hash-map to maintain mapping between key (user_id) and value (score) and a skip list which maps scores to users in sorted order:
-![sorted set](/images/system-design/real-time-gaming-leaderboard/sorted-set.png)
+![sorted set](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/sorted-set.webp)
 
 How does a skip list work?
  * It is a linked list which allows for fast search
  * It consists of a sorted linked list and multi-level indexes
-![skip list](/images/system-design/real-time-gaming-leaderboard/skip-list.png)
+![skip list](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/skip-list.webp)
 
 This structure enables us to quickly search for specific values when the data set is large enough.
 In the example below (64 nodes), it requires traversing 62 nodes in a base linked list to find the given value and 11 nodes in the skip-list case:
-![skip list performance](/images/system-design/real-time-gaming-leaderboard/skip-list-performance.png)
+![skip list performance](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/skip-list-performance.webp)
 
 Sorted sets are more performant than relational databases as the data is kept sorted at all times at the price of O(logN) add and find operation.
 
@@ -217,7 +217,7 @@ Example result:
 ```
 
 What about user fetching their leaderboard position?
-![leaderboard position of user](/images/system-design/real-time-gaming-leaderboard/leaderboard-position-of-user.png)
+![leaderboard position of user](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/leaderboard-position-of-user.webp)
 
 This can be easily achieved by the following query, given that we know a user's leaderboard position:
 ```
@@ -245,18 +245,18 @@ Additional caveats:
 We can either choose to deploy and manage our own services or use a cloud provider to manage them for us.
 
 If we choose to manage the services our selves, we'll use redis for leaderboard data, mysql for user profile and potentially a cache for user profile if we want to scale the database:
-![manage services ourselves](/images/system-design/real-time-gaming-leaderboard/manage-services-ourselves.png)
+![manage services ourselves](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/manage-services-ourselves.webp)
 
 Alternatively, we could use cloud offerings to manage a lot of the services for us. For example, we can use AWS API Gateway to route API calls to AWS Lambda functions:
-![api gateway mapping](/images/system-design/real-time-gaming-leaderboard/api-gateway-mapping.png)
+![api gateway mapping](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/api-gateway-mapping.webp)
 
 AWS Lambda enables us to run code without managing or provisioning servers ourselves. It runs only when needed and scales automatically.
 
 Exmaple user scoring a point:
-![user scoring point lambda](/images/system-design/real-time-gaming-leaderboard/user-scoring-point-lambda.png)
+![user scoring point lambda](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/user-scoring-point-lambda.webp)
 
 Example user retrieving leaderboard:
-![user retrieve leaderboard](/images/system-design/real-time-gaming-leaderboard/user-retrieve-leaderboard.png)
+![user retrieve leaderboard](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/user-retrieve-leaderboard.webp)
 
 Lambdas are an implementation of a serverless architecture. We don't need to manage scaling and environment setup.
 
@@ -270,7 +270,7 @@ However, if we imagine userbase grows 10x to 500mil DAU, then we'd need 65gb for
 Such scale would require sharding.
 
 One way to achieve it is by range-partitioning the data:
-![range partition](/images/system-design/real-time-gaming-leaderboard/range-partition.png)
+![range partition](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/range-partition.webp)
 
 In this example, we'll shard based on user's score. We'll maintain the mapping between user_id and shard in application code.
 We can do that either via MySQL or another cache for the mapping itself.
@@ -281,10 +281,10 @@ To fetch a user's rank, we'll need to calculate the rank within the user's shard
 The latter is a O(1) operation as total records per shard can quickly be accessed via the info keyspace command.
 
 Alternatively, we can use hash partitioning via Redis Cluster. It is a proxy which distributes data across redis nodes based on partitioning similar to consistent hashing, but not exactly the same:
-![hash partition](/images/system-design/real-time-gaming-leaderboard/hash-partition.png)
+![hash partition](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/hash-partition.webp)
 
 Calculating the top 10 players is challenging with this setup. We'll need to get the top 10 players of each shard and merge the results in the application:
-![top 10 players calculation](/images/system-design/real-time-gaming-leaderboard/top-10-players-calculation.png)
+![top 10 players calculation](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/top-10-players-calculation.webp)
 
 There are some limitations with the hash partitioning:
  * If we need to fetch top K users, where K is high, latency can increase as we'll need to fetch a lot of data from all the shards
@@ -306,25 +306,25 @@ DynamoDB, Cassandra or MongoDB are all good fits.
 
 In this chapter, the author has decided to use DynamoDB. It is a fully-managed NoSQL database, which offers reliable performance and great scalability.
 It also enables usage of global secondary indexes when we need to query fields not part of the primary key.
-![dynamo db](/images/system-design/real-time-gaming-leaderboard/dynamo-db.png)
+![dynamo db](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/dynamo-db.webp)
 
 Let's start from a table for storing a leaderboard for a chess game:
-![chess game leaderboard table 1](/images/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-1.png)
+![chess game leaderboard table 1](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-1.webp)
 
 This works well, but doesn't scale well if we need to query anything by score. Hence, we can put the score as a sort key:
-![chess game leaderboard table 2](/images/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-2.png)
+![chess game leaderboard table 2](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-2.webp)
 
 Another problem with this design is that we're partitioning by month. This leads to a hotspot partition as the latest month will be unevenly accessed compared to the others.
 
 We could use a technique called write sharding, where we append a partition number for each key, calculated via `user_id % num_partitions`:
-![chess game leaderboard table 3](/images/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-3.png)
+![chess game leaderboard table 3](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/chess-game-leaderboard-table-3.webp)
 
 An important trade-off to consider is how many partitions we should use:
  * The more partitions there are, the higher the write scalability
  * However, read scalability suffers as we need to query more partitions to collect aggregate results
 
 Using this approach requires that we use the "scatter-gather" technique we saw earlier, which grows in time complexity as we add more partitions:
-![scatter gather 2](/images/system-design/real-time-gaming-leaderboard/scatter-gather-2.png)
+![scatter gather 2](https://img.nextleet.com/system-design/real-time-gaming-leaderboard/scatter-gather-2.webp)
 
 To make a good evaluation on the number of partitions, we'd need to do some benchmarking.
 

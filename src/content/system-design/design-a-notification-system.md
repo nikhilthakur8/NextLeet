@@ -34,7 +34,7 @@ This section explores the high-level design of the notification system.
 How do the different notification types work at a high level?
 
 #### iOS push notification
-![ios push notifications](/images/system-design/design-a-notification-system/ios-push-notifications.png)
+![ios push notifications](https://img.nextleet.com/system-design/design-a-notification-system/ios-push-notifications.webp)
  * Provider - builds and sends notification requests to Apple Push Notification Service (APNS). To do that, it needs some inputs:
    * Device token - unique identifier used for sending push notifications
    * Payload - JSON payload for the notification, eg:
@@ -55,29 +55,29 @@ How do the different notification types work at a high level?
 
 #### Android Push Notification
 Android adopts a similar approach. A common alternative to APNS is Firebase Cloud Messaging:
-![android push notifications](/images/system-design/design-a-notification-system/android-push-notifications.png)
+![android push notifications](https://img.nextleet.com/system-design/design-a-notification-system/android-push-notifications.webp)
 
 #### SMS Message
 For SMS, third-party providers like Twilio are available:
-![sms messages](/images/system-design/design-a-notification-system/sms-messages.png)
+![sms messages](https://img.nextleet.com/system-design/design-a-notification-system/sms-messages.webp)
 
 #### Email
 Although clients can setup their own mail servers, most clients opt-in to use third-party services, like Mailchimp:
-![email sending](/images/system-design/design-a-notification-system/email-sending.png)
+![email sending](https://img.nextleet.com/system-design/design-a-notification-system/email-sending.webp)
 
 Here's final design after including all notification providers:
-![notification providers design](/images/system-design/design-a-notification-system/notification-providers-design.png)
+![notification providers design](https://img.nextleet.com/system-design/design-a-notification-system/notification-providers-design.webp)
 
 ### Contact info gathering form
 In order to send notifications, we need to gather some inputs from the user first. That is done at user signup:
-![contact info gathering](/images/system-design/design-a-notification-system/contact-info-gathering.png)
+![contact info gathering](https://img.nextleet.com/system-design/design-a-notification-system/contact-info-gathering.webp)
 
 Example database tables for storing contact info:
-![contact info db](/images/system-design/design-a-notification-system/contact-info-db.png)
+![contact info db](https://img.nextleet.com/system-design/design-a-notification-system/contact-info-db.webp)
 
 ### Notification sending/receiving flow
 Here's the high-level design of our notification system:
-![high level design](/images/system-design/design-a-notification-system/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/design-a-notification-system/high-level-design.webp)
  * Service 1 to N - other services in the system or cron jobs which trigger notification sending events.
  * Notification system - accepts notification sending messages and propagates to the correct provider.
  * Third-party services - responsible for delivering the messages to the correct users via the appropriate medium. This part should be build \w extensibility in case we change third-party service providers in the future.
@@ -94,7 +94,7 @@ Some changes from the original naive design:
  * Add more notification servers & setup autoscaling & load balancing
  * Introduce message queues to decouple system components
 
-![high level design improved](/images/system-design/design-a-notification-system/high-level-design-improved.png)
+![high level design improved](https://img.nextleet.com/system-design/design-a-notification-system/high-level-design-improved.webp)
  * Service 1 to N - services which send notifications within our system
  * Notification servers - provide APIs for sending notifications. Visible to internal services or verified clients. Do basic validation. Fetch notification templates from database. Put notification data in message queues for parallel processing.
  * Cache - user info, device info, notification templates
@@ -141,7 +141,7 @@ Some questions to consider in terms of making the system reliable:
  * Will recipients receive notifications exactly once?
 
 To avoid data loss, we can persist notifications in a notification log database on the workers, which retry them in case a notification doesn't go through:
-![notification log db](/images/system-design/design-a-notification-system/notification-log-db.png)
+![notification log db](https://img.nextleet.com/system-design/design-a-notification-system/notification-log-db.webp)
 
 What about duplicate notifications?
 
@@ -178,17 +178,17 @@ Only verified and authenticated clients are allowed to send push notifications t
 
 #### Monitor queued notifications
 A critical metric to keep track of is number of queued notifications. If it gets too big, we might have to add more workers:
-![notifications queue](/images/system-design/design-a-notification-system/notifications-queue.png)
+![notifications queue](https://img.nextleet.com/system-design/design-a-notification-system/notifications-queue.webp)
 
 #### Events tracking
 We might have to track certain events related to a notification, eg open rate/click rate/etc.
 
 Usually, this is done by integrating with an Analytics service, so we'll need to integrate our notification system with one.
-![notification events](/images/system-design/design-a-notification-system/notification-events.png)
+![notification events](https://img.nextleet.com/system-design/design-a-notification-system/notification-events.webp)
 
 ### Updated design
 Putting everything together, here's our final design:
-![final design](/images/system-design/design-a-notification-system/final-design.png)
+![final design](https://img.nextleet.com/system-design/design-a-notification-system/final-design.webp)
 
 Other features we've added:
  * Notification servers are equipped with authentication and rate limiting.

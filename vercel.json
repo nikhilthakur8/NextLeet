@@ -1,5 +1,12 @@
 {
 	"version": 2,
+	"redirects": [
+		{
+			"source": "/system-design/:path*",
+			"destination": "/learn/system-design/:path*",
+			"permanent": true
+		}
+	],
 	"rewrites": [{ "source": "/(.*)", "destination": "/" }],
 	"headers": [
 		{

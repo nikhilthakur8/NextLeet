@@ -45,7 +45,7 @@ Main functions the chat service should support:
  * Receive messages from clients
  * Find the right recipients for a message and relay it
  * If recipient is not online, hold messages for them until they get back online.
-![store relay message](/images/system-design/design-a-chat-system/store-relay-message.png)
+![store relay message](https://img.nextleet.com/system-design/design-a-chat-system/store-relay-message.webp)
 
 When clients connect to the server, they can do it via one or more network protocols.
 One option is HTTP. That is okay for the sender-side, but not okay for receiver-side.
@@ -54,12 +54,12 @@ There are multiple options to handle a server-initiated message for the client -
 
 ### Polling
 Polling requires the client to periodically ask the server for status updates:
-![polling](/images/system-design/design-a-chat-system/polling.png)
+![polling](https://img.nextleet.com/system-design/design-a-chat-system/polling.webp)
 
 This is easy to implement but it can be costly as there are many requests, which often yield no results
 
 ### Long polling
-![long polling](/images/system-design/design-a-chat-system/long-polling.png)
+![long polling](https://img.nextleet.com/system-design/design-a-chat-system/long-polling.webp)
 
 With long polling, clients hold the connection open while waiting for an event to occur on the server-side.
 This still has some wasted requests if users don't chat much, but it is more efficient than polling.
@@ -70,7 +70,7 @@ Other caveats:
 
 ### WebSocket
 Most common approach when bidirectional communication is needed:
-![web sockets](/images/system-design/design-a-chat-system/web-sockets.png)
+![web sockets](https://img.nextleet.com/system-design/design-a-chat-system/web-sockets.webp)
 
 The connection is initiated by the client and starts as HTTP, but can be upgraded after handshake.
 In this setup, both clients and servers can initiate messages.
@@ -81,7 +81,7 @@ One caveat with web sockets is that this is a persistent protocol, making the se
 Although we mentioned how web sockets can be useful for exchanging messages, most other standard features of our chat can use the normal request/response protocol over HTTP.
 
 Given this remark, our service can be broken down into three parts - stateless API, stateful websocket API and third-party integration for notifications:
-![high level design](/images/system-design/design-a-chat-system/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/design-a-chat-system/high-level-design.webp)
 
 #### Stateless Services
 Traditional public-facing request/response services are used to manage login, signup, user profile, etc.
@@ -100,7 +100,7 @@ Service discovery coordinates closely with the chat services to avoid overload.
 #### Third-party Integration
 It is important for a chat application to support push notifications in order to get notified when someone sends you a message.
 
-This component won't be discussed extensively as it's already covered in the [Design a notification system chapter](/system-design/design-a-notification-system).
+This component won't be discussed extensively as it's already covered in the [Design a notification system chapter](/learn/system-design/design-a-notification-system).
 
 #### Scalability
 On a small scale, we can fit everything in a single server.
@@ -113,7 +113,7 @@ One big drawback of a single server design is the single point of failure.
 It is fine, however, to start from a single-server design and extend it later as long as you explicitly state that during the interview.
 
 Here's our refined high-level design:
-![refined high level design](/images/system-design/design-a-chat-system/refined-high-level-design.png)
+![refined high level design](https://img.nextleet.com/system-design/design-a-chat-system/refined-high-level-design.webp)
  * clients maintain a persistent web socket connection with a chat server for real-time messaging
  * The chat servers facilitate message sending/receiving
  * Presense servers manage online/offline status
@@ -145,12 +145,12 @@ Selecting the correct storage system for this kind of data is crucial. Author re
 Let's take a look at the data model for our messages.
 
 Message table for one-on-one chat:
-![one on one chat table](/images/system-design/design-a-chat-system/one-on-one-chat-table.png)
+![one on one chat table](https://img.nextleet.com/system-design/design-a-chat-system/one-on-one-chat-table.webp)
 
 One caveat is that we'll use the primary key (message_id) instead of created_at to determine message sequence as messages can be sent at the same time.
 
 Message table for a group chat:
-![group chat table](/images/system-design/design-a-chat-system/group-chat-table.png)
+![group chat table](https://img.nextleet.com/system-design/design-a-chat-system/group-chat-table.webp)
 
 In the above table, `(channel_id, message_id)` is the primary key, while `channel_id` is also the sharding key.
 
@@ -173,7 +173,7 @@ In this case, we'll go deeper into the service discovery component, messaging fl
 The primary goal of service discovery is to choose the best server based on some criteria - eg geographic location, server capacity, etc.
 
 Apache Zookeeper is a popular open-source solution for service discovery. It registers all available chat servers and picks the best one based on a predefined criteria.
-![service discovery](/images/system-design/design-a-chat-system/service-discovery.png)
+![service discovery](https://img.nextleet.com/system-design/design-a-chat-system/service-discovery.webp)
  * User A tries to login to the app
  * Load balancer sends request to API servers.
  * After authentication, service discovery chooses the best chat server for user A. In this case, chat server 2 is chosen.
@@ -183,7 +183,7 @@ Apache Zookeeper is a popular open-source solution for service discovery. It reg
 The message flows are an interesting topic to deep dive into. We'll explore one on one chats, message synchronization and group chat.
 
 #### 1 on 1 chat flow
-![one on one chat flow](/images/system-design/design-a-chat-system/one-on-one-chat-flow.png)
+![one on one chat flow](https://img.nextleet.com/system-design/design-a-chat-system/one-on-one-chat-flow.webp)
  * User A sends a message to chat server 1
  * Chat server 1 obtains a message_id from Id generator
  * Chat server 1 sends the message to the "message sync" queue.
@@ -193,14 +193,14 @@ The message flows are an interesting topic to deep dive into. We'll explore one 
  * Chat server 2 forwards the message to user B.
 
 #### Message synchronization across devices
-![message sync](/images/system-design/design-a-chat-system/message-sync.png)
+![message sync](https://img.nextleet.com/system-design/design-a-chat-system/message-sync.webp)
  * When user A logs in via phone, a web socket is established for that device with chat server 1.
  * Each device maintains a variable called `cur_max_message_id`, keeping track of latest message received on given device.
  * Messages whose recipient ID is currently logged in (via any device) and whose message_id is greater than `cur_max_message_id` are considered new
 
 #### Small group chat flow
 Group chats are a bit more complicated:
-![group chat flow](/images/system-design/design-a-chat-system/group-chat-flow.png)
+![group chat flow](https://img.nextleet.com/system-design/design-a-chat-system/group-chat-flow.webp)
 
 Whenever User A sends a message, the message is copied across each message queue of participants in the group (User B and C).
 
@@ -211,28 +211,28 @@ Using one inbox per user is a good choice for small group chats as:
 This is not acceptable though, for larger group chats.
 
 As for the recipient, in their queue, they can receive messages from different group chats:
-![recipient group chat](/images/system-design/design-a-chat-system/recipient-group-chat.png)
+![recipient group chat](https://img.nextleet.com/system-design/design-a-chat-system/recipient-group-chat.webp)
 
 ### Online presence
 Presence servers manage the online/offline indication in chat applications.
 
 Whenever the user logs in, their status is changed to "online":
-![user login online](/images/system-design/design-a-chat-system/user-login-online.png)
+![user login online](https://img.nextleet.com/system-design/design-a-chat-system/user-login-online.webp)
 
 Once the user send a logout message to the presence servers (and subsequently disconnects), their status is changed to "offline":
-![user logout offline](/images/system-design/design-a-chat-system/user-logout-offline.png)
+![user logout offline](https://img.nextleet.com/system-design/design-a-chat-system/user-logout-offline.webp)
 
 One caveat is handling user disconnection. A naive approach to handle that is to mark a user as "offline" when they disconnect from the presence server.
 This makes for a poor user experience as a user could frequently disconnect and reconnect to presence servers due to poor internet.
 
 To mitigate this, we'll introduce a heartbeat mechanism - clients periodically send a heartbeat to the presence servers to indicate online status.
 If a heartbeat is not received within a given time frame, user is marked offline:
-![user heartbeat](/images/system-design/design-a-chat-system/user-heartbeat.png)
+![user heartbeat](https://img.nextleet.com/system-design/design-a-chat-system/user-heartbeat.webp)
 
 How does a user's friend find out about a user's presence status though?
 
 We'll use a fanout mechanism, where each friend pair have a queue assigned and status changes are sent to the respective queues:
-![presence status fanout](/images/system-design/design-a-chat-system/presence-status-fanout.png)
+![presence status fanout](https://img.nextleet.com/system-design/design-a-chat-system/presence-status-fanout.webp)
 
 This is effective for small group chats. WeChat uses a similar approach and its user group is capped to 500 users.
 

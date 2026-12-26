@@ -57,13 +57,13 @@ It can be implemented either client-side, server-side or as a middleware.
 Client-side - Unreliable, because client requests can easily be forged by malicious actors. We also might not have control over client implementation.
 
 Server-side:
-![server side rate limiter](/images/system-design/design-a-rate-limiter/server-side-rate-limiter.png)
+![server side rate limiter](https://img.nextleet.com/system-design/design-a-rate-limiter/server-side-rate-limiter.webp)
 
 As a middleware between client and server:
-![middleware rate limiter](/images/system-design/design-a-rate-limiter/middleware-rate-limiter.png)
+![middleware rate limiter](https://img.nextleet.com/system-design/design-a-rate-limiter/middleware-rate-limiter.webp)
 
 How it works, assuming 2 requests per second are allowed:
-![middleware rate limiter example](/images/system-design/design-a-rate-limiter/middleware-rate-limiter-example.png)
+![middleware rate limiter example](https://img.nextleet.com/system-design/design-a-rate-limiter/middleware-rate-limiter-example.webp)
 
 In cloud microservices, rate limiting is usually implemented in the API Gateway.
 This service supports rate limiting, ssl termination, authentication, IP whitelisting, serving static content, etc.
@@ -83,7 +83,7 @@ Some of the popular algorithms - token bucket, leaking bucket, fixed window coun
 
 #### Token bucket algorithm
 Simple, well understood and commonly used by popular companies. Amazon and Stripe use it for throttling their APIs.
-![token bucket algo](/images/system-design/design-a-rate-limiter/token-bucket-algo.png)
+![token bucket algo](https://img.nextleet.com/system-design/design-a-rate-limiter/token-bucket-algo.webp)
 
 It works as follows:
  * There's a container with predefined capacity
@@ -92,7 +92,7 @@ It works as follows:
  * Each request consumes a single token
  * If no tokens left, request is dropped
 
-![token bucket algo explained](/images/system-design/design-a-rate-limiter/token-bucket-algo-explained.png)
+![token bucket algo explained](https://img.nextleet.com/system-design/design-a-rate-limiter/token-bucket-algo-explained.webp)
 
 There are two parameters for this algorithm:
  * Bucket size - maximum number of tokens allowed in the bucket
@@ -117,7 +117,7 @@ Similar to token bucket algorithm, but requests are processed at a fixed rate.
 How it works:
  * When request arrives, system checks if queue is full. If not, request is added to the queue, otherwise, it is dropped.
  * Requests are pulled from the queue and processed at regular intervals.
-![leaking bucket algo](/images/system-design/design-a-rate-limiter/leaking-bucket-algo.png)
+![leaking bucket algo](https://img.nextleet.com/system-design/design-a-rate-limiter/leaking-bucket-algo.webp)
 
 Parameters:
  * Bucket size - aka the queue size. It specifies how many requests will be held to be processed at fixed intervals.
@@ -138,10 +138,10 @@ How it works:
  * Time is divided in fix windows with a counter for each one
  * Each request increments the counter
  * Once the counter reaches the threshold, subsequent requests in that window are dropped
-![fixed window counter algo](/images/system-design/design-a-rate-limiter/fixed-window-counter-algo.png)
+![fixed window counter algo](https://img.nextleet.com/system-design/design-a-rate-limiter/fixed-window-counter-algo.webp)
 
 One major problem with this approach is that a burst of traffic in the edges can allow more requests than allowed to pass through:
-![traffic burst problem](/images/system-design/design-a-rate-limiter/traffic-burst-problem.png)
+![traffic burst problem](https://img.nextleet.com/system-design/design-a-rate-limiter/traffic-burst-problem.webp)
 
 Pros:
  * Memory efficient
@@ -161,7 +161,7 @@ How it works:
  * If the log size is same or lower than threshold, request is allowed, otherwise, it is rejected.
 
 Note that the 3rd request in this example is rejected, but timestamp is still recorded in the log:
-![sliding window log algo](/images/system-design/design-a-rate-limiter/sliding-window-log-algo.png)
+![sliding window log algo](https://img.nextleet.com/system-design/design-a-rate-limiter/sliding-window-log-algo.webp)
 
 Pros:
  * Rate limiting accuracy is very high
@@ -171,7 +171,7 @@ Cons:
 
 #### Sliding window counter algorithm
 A hybrid approach which combines the fixed window + sliding window log algorithms.
-![sliding window counter algo](/images/system-design/design-a-rate-limiter/sliding-window-counter-algo.png)
+![sliding window counter algo](https://img.nextleet.com/system-design/design-a-rate-limiter/sliding-window-counter-algo.webp)
 
 How it works:
  * Maintain a counter for each time window. Increment for given time window on each request.
@@ -187,7 +187,7 @@ Cons:
 
 ### High-level architecture
 We'll use an in-memory cache as it's more efficient than a database for storing the rate limiting buckets - eg Redis.
-![high level architecture](/images/system-design/design-a-rate-limiter/high-level-architecture.png)
+![high level architecture](https://img.nextleet.com/system-design/design-a-rate-limiter/high-level-architecture.webp)
 
 How it works:
  * Client sends request to rate limiting middleware
@@ -203,10 +203,10 @@ Let's check those topics out, along with some other topics.
 
 ### Rate limiting rules
 Example rate limiting rules, used by Lyft for 5 marketing messages per day:
-![lyft rate limiting rules](/images/system-design/design-a-rate-limiter/lyft-rate-limiting-rules.png)
+![lyft rate limiting rules](https://img.nextleet.com/system-design/design-a-rate-limiter/lyft-rate-limiting-rules.webp)
 
 Another example \w max login attempts in a minute:
-![lyft rate limiting auth rules](/images/system-design/design-a-rate-limiter/lyft-rate-limiting-auth-rules.png)
+![lyft rate limiting auth rules](https://img.nextleet.com/system-design/design-a-rate-limiter/lyft-rate-limiting-auth-rules.webp)
 
 Rules like these are generally written in config files and saved on disk.
 
@@ -223,7 +223,7 @@ X-Ratelimit-Retry-After: The number of seconds to wait until you can make a requ
 ```
 
 ### Detailed design
-![detailed design](/images/system-design/design-a-rate-limiter/detailed-design.png)
+![detailed design](https://img.nextleet.com/system-design/design-a-rate-limiter/detailed-design.webp)
 
  * Rules are stored on disk, workers populate them periodically in an in-memory cache.
  * Rate limiting middleware intercepts client requests.
@@ -238,16 +238,16 @@ There are several challenges to consider:
  * Synchronization
 
 In case of race conditions, the counter might not be updated correctly when mutated by multiple instances:
-![race condition](/images/system-design/design-a-rate-limiter/race-condition.png)
+![race condition](https://img.nextleet.com/system-design/design-a-rate-limiter/race-condition.webp)
 
 Locks are a typical way to solve this issue, but they are costly.
 Alternatively, one could use Lua scripts or Redis sorted sets, which solve the race conditions.
 
 If we maintain user information within the application memory, the rate limiter is stateful and we'll need to use sticky sessions to make sure requests from the same user is handled by the same rate limiter instance.
-![synchronization issue](/images/system-design/design-a-rate-limiter/synchronization-issue.png)
+![synchronization issue](https://img.nextleet.com/system-design/design-a-rate-limiter/synchronization-issue.webp)
 
 To solve this issue, we can use a centralized data store (eg Redis) so that the rate limiter instances are stateless.
-![redis centralized data store](/images/system-design/design-a-rate-limiter/redis-centralized-data-store.png)
+![redis centralized data store](https://img.nextleet.com/system-design/design-a-rate-limiter/redis-centralized-data-store.webp)
 
 ### Performance optimization
 There are two things we can do as a performance optimization for our rate limiters:

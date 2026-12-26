@@ -30,7 +30,7 @@ Here's the options we'll consider:
  * Twitter snowflake approach
 
 ### Multi-master replication
-![multi master replication](/images/system-design/design-unique-id-generator-distributed-systems/multi-master-replication.png)
+![multi master replication](https://img.nextleet.com/system-design/design-unique-id-generator-distributed-systems/multi-master-replication.webp)
 
 This uses the database's auto_increment feature, but instead of increasing by 1, we increase by K where K = number of servers.
 
@@ -57,7 +57,7 @@ Cons:
 
 ### Ticket server
 A ticket server is a centralized server for generating unique primary keys across multiple services:
-![ticket server](/images/system-design/design-unique-id-generator-distributed-systems/ticket-server.png)
+![ticket server](https://img.nextleet.com/system-design/design-unique-id-generator-distributed-systems/ticket-server.webp)
 
 Pros:
  * Numeric IDs
@@ -69,7 +69,7 @@ Cons:
 
 ### Twitter snowflake approach
 Twitter's snowflake meets our design requirements because it is sortable by time, 64-bits and can be generated independently in each server.
-![twitter snowflake](/images/system-design/design-unique-id-generator-distributed-systems/twitter-snowflake.png)
+![twitter snowflake](https://img.nextleet.com/system-design/design-unique-id-generator-distributed-systems/twitter-snowflake.webp)
 
 Breakdown of the different sections:
  * Sign bit - always 0. Reserved for future use.

@@ -43,13 +43,13 @@ Before jumping into the design, there are some map-related concepts we should un
 
 #### Positioning system
 World is a sphere, rotating on its axis. Positiions are defined by latitude (how far north/south you are) and longitude (how far east/west you are):
-![partitioning system](/images/system-design/google-maps/partitioning-system.png)
+![partitioning system](https://img.nextleet.com/system-design/google-maps/partitioning-system.webp)
 
 #### Going from 3D to 2D
 The process of translating points from 3D to 2D plane is called "map projection".
 
 There are different ways to do it and each comes with its pros and cons. Almost all distort the actual geometry.
-![map projections](/images/system-design/google-maps/map-projections.png)
+![map projections](https://img.nextleet.com/system-design/google-maps/map-projections.webp)
 
 Google maps selected a modified version of Mercator projection called "Web Mercator".
 
@@ -64,7 +64,7 @@ One way to achieve this is to use interpolation - leveraging data from different
 Geohashing is an encoding system which encodes a geographic area into a string of letters and digits.
 
 It depicts the world as a flattened surface and recursively sub-divides it into four quadrants:
-![geohashing](/images/system-design/google-maps/geohashing.png)
+![geohashing](https://img.nextleet.com/system-design/google-maps/geohashing.webp)
 
 #### Map rendering
 Map rendering happens via tiling. Instead of rendering entire map as one big custom image, world is broken up into smaller tiles.
@@ -77,7 +77,7 @@ Eg, zooming out the entire world would download only a single 256x256 tile, repr
 
 #### Road data processing for navigation algorithms
 In most routing algorithms, intersections are represented as nodes and roads are represented as edges:
-![road representation](/images/system-design/google-maps/road-representation.png)
+![road representation](https://img.nextleet.com/system-design/google-maps/road-representation.webp)
 
 Most navigation algorithms use a modified version of Djikstra or A* algorithms.
 
@@ -86,12 +86,12 @@ Pathfinding performance is sensitive to the size of the graph. To work at scale,
 Instead, we use a technique similar to tiling - we subdivide the world into smaller and smaller graphs.
 
 Routing tiles hold references to neighboring tiles and algorithms can stitch together a bigger road graph as it traverses interconnected tiles:
-![routing tiles](/images/system-design/google-maps/routing-tiles.png)
+![routing tiles](https://img.nextleet.com/system-design/google-maps/routing-tiles.webp)
 
 This technique enables us to significantly reduce memory bandwidth and only load the tiles we need for the given source/destination pair.
 
 However, for larger routes, stitching together small, detailed routing tiles would still be time/memory consuming. Instead, there are routing tiles with different level of detail and the algorithm uses the appropriately-detailed tiles, based on the destination we're headed for:
-![map routing hierarchical](/images/system-design/google-maps/map-routing-hierarchical.png)
+![map routing hierarchical](https://img.nextleet.com/system-design/google-maps/map-routing-hierarchical.webp)
 
 ### Back-of-the-envelope estimation
 For storage, we need to store:
@@ -103,17 +103,17 @@ Estimated QPS for navigation requests - 1bil DAU at 35min of usage per week -> 5
 Assuming gps update requests are batched, we arrive at 200k QPS and 1mil QPS at peak load
 
 ## Step 2 - Propose High-Level Design and Get Buy-In
-![high level design](/images/system-design/google-maps/high-level-design.png)
+![high level design](https://img.nextleet.com/system-design/google-maps/high-level-design.webp)
 
 ### Location service
-![location service](/images/system-design/google-maps/location-service.png)
+![location service](https://img.nextleet.com/system-design/google-maps/location-service.webp)
 
 It is responsible for recording a user's location updates:
  * location updates are sent every `t` seconds
  * location data streams can be used to improve the service over time, eg provide more accurate ETAs, monitor traffic data, detect closed roads, analyze user behavior, etc
 
 Instead of sending location updates to the server all the time, we can batch the updates on the client-side and send batches instead:
-![location update batches](/images/system-design/google-maps/location-update-batches.png)
+![location update batches](https://img.nextleet.com/system-design/google-maps/location-update-batches.webp)
 
 Despite this optimization, for a system of Google Maps scale, load will still be significant. Therefore, we can leverage a database, optimized for heavy writes such as Cassandra.
 
@@ -173,15 +173,15 @@ When should new tiles be fetched - while user is zooming in/out and during navig
 How should the map tiles be served to the client?
  * They can be built dynamically, but that puts a huge load on the server and also makes caching hard
  * Map tiles are served statically, based on their geohash, which a client can calculate. They can be statically stored & served from a CDN
-![static map tiles](/images/system-design/google-maps/static-map-tiles.png)
+![static map tiles](https://img.nextleet.com/system-design/google-maps/static-map-tiles.webp)
 
 CDNs enable users to fetch map tiles from point-of-presence servers (POP) which are closest to users in order to minimize latency:
-![cdn vs no cdn](/images/system-design/google-maps/cdn-vs-no-cdn.png)
+![cdn vs no cdn](https://img.nextleet.com/system-design/google-maps/cdn-vs-no-cdn.webp)
 
 Options to consider for determining map tiles:
  * geohash for map tile can be calculated on the client-side. If that's the case, we should be careful that we commit to this type of map tile calculation for the long-term as forcing clients to update is hard
  * alternatively, we can have simple API which calculates the map tile URLs on behalf of the clients at the cost of additional API call
-![map tile url calculation](/images/system-design/google-maps/map-tile-url-calculation.png)
+![map tile url calculation](https://img.nextleet.com/system-design/google-maps/map-tile-url-calculation.webp)
 
 ## Step 3 - Design Deep Dive
 ### Data model
@@ -202,7 +202,7 @@ User location data is very useful for updaring traffic conditions and doing all 
 We can use Cassandra for storing this kind of data as its nature is to be write-heavy.
 
 Example row:
-![user location data row](/images/system-design/google-maps/user-location-data-torw.png)
+![user location data row](https://img.nextleet.com/system-design/google-maps/user-location-data-torw.webp)
 
 #### Geocoding database
 This database stores a key-value pair of lat/long pairs and places.
@@ -211,30 +211,30 @@ We can use Redis for its fast read access speed, as we have frequent read and in
 
 #### Precomputed images of the world map
 As we discussed, we will precompute map tiling images and store them in CDN.
-![precomputed map tile image](/images/system-design/google-maps/precomputed-map-tile-image.png)
+![precomputed map tile image](https://img.nextleet.com/system-design/google-maps/precomputed-map-tile-image.webp)
 
 ### Services
 #### Location service
 Let's focus on the database design and how user location is stored in detail for this service.
-![location service diagram](/images/system-design/google-maps/location-service-diagram.png)
+![location service diagram](https://img.nextleet.com/system-design/google-maps/location-service-diagram.webp)
 
 We can use a NoSQL database to facilitate the heavy write load we have on location updates. We prioritize availability over consistency as user location data often changes and becomes stale as new updates arrive.
 
 We'll choose Cassandra as our database choice as it nicely fits all our requirements.
 
 Example row we're going to store:
-![user location row example](/images/system-design/google-maps/user-location-row-example.png)
+![user location row example](https://img.nextleet.com/system-design/google-maps/user-location-row-example.webp)
  * `user_id` is the partition key in order to quickly access all location updates for a particular user
  * `timestamp` is the clustering key in order to store the data sorted by the time a location update is received
 
 We also leverage Kafka to stream location updates to various other service which need the location updates for various purposes:
-![location update streaming](/images/system-design/google-maps/location-update-streaming.png)
+![location update streaming](https://img.nextleet.com/system-design/google-maps/location-update-streaming.webp)
 
 #### Rendering map
 Map tiles are stored at various zoom levels. At the lowest zoom level, the entire world is represented by a single 256x256 tile.
 
 As zoom levels increase, the number of map tiles quadruples:
-![zoom level increases](/images/system-design/google-maps/zoom-level-increases.png)
+![zoom level increases](https://img.nextleet.com/system-design/google-maps/zoom-level-increases.webp)
 
 One optimization we can use is to not send the entire image information over the network, but instead represent tiles as vectors (paths & polygons) and let the client render the tiles dynamically.
 
@@ -242,7 +242,7 @@ This will have substantial bandwidth savings.
 
 #### Navigation service
 This service is responsible for finding the fastest routes:
-![navigation service](/images/system-design/google-maps/navigation-service.png)
+![navigation service](https://img.nextleet.com/system-design/google-maps/navigation-service.webp)
 
 Let's go through each component in this sub-system.
 
@@ -293,7 +293,7 @@ The route planner service computes a suggested route, optimized for travel time 
 The shortest-path service runs a variation of the A* algorithm against the routing tiles in object storage to compute an optimal path:
  * It receives the source/destination pairs, converts them to lat/long pairs and derives the geohashes from those pairs to derive the routing tiles
  * The algorithm starts from the initial routing tile and starts traversing it until a good enough path is found to the destination tile
-![shortest path service](/images/system-design/google-maps/shortest-path-service.png)
+![shortest path service](https://img.nextleet.com/system-design/google-maps/shortest-path-service.webp)
 
 The ETA service is called by the route planner to get estimated time based on machine learning algorithms, predicting ETA based on traffic data.
 
@@ -322,7 +322,7 @@ To reduce the amount of tiles we store in the database, we can instead store the
 user_1, r_1, super(r_1), super(super(r_1)), ...
 ```
 
-![adaptive eta data storage](/images/system-design/google-maps/adaptive-eta-data-storage.png)
+![adaptive eta data storage](https://img.nextleet.com/system-design/google-maps/adaptive-eta-data-storage.webp)
 
 Using this, we only need to check if the final tile of a user includes the traffic accident tile to see if user is impacted.
 
@@ -336,6 +336,6 @@ We have several options, which enable us to proactively push data to clients fro
 
 ## Step 4 - Wrap Up
 This is our final design:
-![final design](/images/system-design/google-maps/final-design.png)
+![final design](https://img.nextleet.com/system-design/google-maps/final-design.webp)
 
 One additional feature we could provide is multi-stop navigation which can be sold to enterprise customers such as Uber or Lyft in order to determine optimal path for visiting a set of locations.

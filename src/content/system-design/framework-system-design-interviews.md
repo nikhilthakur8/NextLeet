@@ -68,10 +68,10 @@ High-level features:
  * news feed building - news feed is built by aggregating friends' posts in chronological order.
 
 Example diagram - feed publishing:
-![feed publishing](/images/system-design/framework-system-design-interviews/feed-publishing.png)
+![feed publishing](https://img.nextleet.com/system-design/framework-system-design-interviews/feed-publishing.webp)
 
 Example diagram - news feed building:
-![news feed building](/images/system-design/framework-system-design-interviews/news-feed-building.png)
+![news feed building](https://img.nextleet.com/system-design/framework-system-design-interviews/news-feed-building.webp)
 
 ### Step 3 - Design deep dive
 Objectives you should have achieved so far:
@@ -95,10 +95,10 @@ Time management is essential - don't get carried away with details which don't s
 For example, don't get carried away about how facebook's EdgeRank algorithm works as it doesn't demonstrate your design skills.
 
 Example design deep dive for feed publishing:
-![feed publishing deep dive](/images/system-design/framework-system-design-interviews/feed-publishing-deep-dive.png)
+![feed publishing deep dive](https://img.nextleet.com/system-design/framework-system-design-interviews/feed-publishing-deep-dive.webp)
 
 Example design deep dive for news feed building:
-![news feed building deep dive](/images/system-design/framework-system-design-interviews/news-feed-building-deep-dive.png)
+![news feed building deep dive](https://img.nextleet.com/system-design/framework-system-design-interviews/news-feed-building-deep-dive.webp)
 
 ### Step 4 - Wrap up
 At this stage, the interviewer might ask you some follow-up questions or give you the freedom to discuss anything you want.
