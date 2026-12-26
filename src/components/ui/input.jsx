@@ -1,4 +1,4 @@
-import { EyeClosed, EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import React from "react";
 
 export const Input = ({

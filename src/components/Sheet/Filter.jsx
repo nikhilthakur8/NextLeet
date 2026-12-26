@@ -9,15 +9,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "../ui/select";
-import { useNavigate } from "react-router-dom";
 import {
-	ChevronDown,
 	Clock,
 	Gauge,
 	Hash,
 	Tag,
 	X,
-	ArrowDownWideNarrow,
 	ArrowUpWideNarrow,
 	ArrowDownNarrowWide,
 } from "lucide-react";
@@ -151,7 +148,6 @@ export const TimeFrameFilter = ({ searchParams, setSearchParams }) => {
 import { Checkbox } from "../ui/checkbox";
 import {
 	Popover,
-	PopoverAnchor,
 	PopoverContent,
 	PopoverTrigger,
 } from "../ui/popover";

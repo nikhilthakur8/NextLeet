@@ -4,16 +4,13 @@ import {
 	NavBody,
 	NavItems,
 	MobileNav,
-	NavbarLogo,
-	NavbarButton,
 	MobileNavHeader,
 	MobileNavToggle,
 	MobileNavMenu,
 } from "../ui/resizable-navbar";
-import { use, useEffect, useState } from "react";
+import { useState } from "react";
 import { ColourfulText } from "../ui/colourful-text";
 import { Link } from "react-router-dom";
-import { Dot, Heart, Lightbulb, Rocket, RocketIcon } from "lucide-react";
 import { useUserContext } from "../../context/context";
 import { CustomButton } from "../CustomButton";
 import { NewBadge } from "../NewBadge";
@@ -126,9 +123,6 @@ export function NavBarNew() {
 										userData?.user?.picture ||
 										`https://api.dicebear.com/9.x/pixel-art/svg?seed=${userData?.user?.name}`
 									}
-									onError={(e) => {
-										console.log(e);
-									}}
 								/>
 							</Link>
 						) : (
@@ -164,7 +158,6 @@ export function NavBarNew() {
 					{navItems.length > 0 && (
 						<MobileNavMenu
 							isOpen={isMobileMenuOpen}
-							onClose={() => setIsMobileMenuOpen(false)}
 						>
 							{(userData ? mobileItems : mobileLoginItems).map(
 								(item, idx) => (

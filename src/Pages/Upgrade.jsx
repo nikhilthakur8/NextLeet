@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
 	Dialog,
 	DialogTrigger,
@@ -8,7 +8,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogFooter,
-	DialogClose,
 } from "../components/ui/dialog";
 import { CustomButton } from "../components/CustomButton";
 import { Lock, CheckCircle } from "lucide-react";
@@ -34,7 +33,6 @@ import { useUserContext } from "../context/context";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { LoadingIcon } from "../components/LoadingIcon";
-import { NewBadge } from "../components/NewBadge";
 export default function Upgrade() {
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [loading, setLoading] = useState(false);

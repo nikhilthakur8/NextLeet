@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
 	useNavigate,
 	useSearchParams,
-	Link,
 	useParams,
 } from "react-router-dom";
 import axios from "axios";

@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import { CustomButton } from "../../components/CustomButton";
 import { CreateFeatureModal } from "./CreateFeatureModal";
 import { FeatureRequestCard } from "./FeatureRequestCard";
-import { Loader2, Plus, Search, Filter, Vote } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Plus, Filter, Vote } from "lucide-react";
 import {
 	Select,
 	SelectContent,

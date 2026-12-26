@@ -18,10 +18,6 @@ export const QuestionTag = () => {
 	return (
 		<div className="min-h-screen px-5 md:px-12 text-base md:text-lg w-full  md:max-w-7xl mx-auto justify-center text-gray-300 ">
 			<div className="min-h-[30vh] flex w-full justify-end flex-col gap-4">
-				{/* <div className="mx-auto text-lg md:text-xl">
-					🔗 Enter the LeetCode question link or just the title slug
-					(e.g., 3sum 😏 )
-				</div> */}
 				<form
 					onSubmit={handleSubmit}
 					className="flex items-center justify-center w-full flex-col md:flex-row gap-4"

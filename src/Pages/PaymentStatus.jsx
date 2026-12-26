@@ -38,7 +38,7 @@ export const PaymentStatus = () => {
 				setStatus("failed");
 				setMessage("Payment failed or incomplete.");
 			}
-		} catch (err) {
+		} catch {
 			setStatus("failed");
 			setMessage("Unable to verify payment. Please try again.");
 		}

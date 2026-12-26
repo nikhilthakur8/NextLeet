@@ -16,7 +16,6 @@ export const MainLayout = () => {
 				withCredentials: true,
 			})
 			.then(({ data }) => {
-				console.log("User data fetched:", data);
 				const userData = data.data;
 				if (userData) {
 					login(userData);

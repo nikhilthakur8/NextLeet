@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Hero } from "./Hero";
-import { CodeAnalyzerFeature, CompanyWiseSheetFeature } from "./Features";
+import { CompanyWiseSheetFeature } from "./Features";
 import { OurPlatforms } from "./OurPlatforms";
 import { NewPromotion } from "./NewPromotion";
 export const Home = () => {
@@ -12,7 +12,6 @@ export const Home = () => {
 		<div className="flex flex-col space-y-10 md:space-y-20">
 			<Hero />
 			<NewPromotion />
-			{/* <CodeAnalyzerFeature /> */}
 			<CompanyWiseSheetFeature />
 			<OurPlatforms />
 		</div>
