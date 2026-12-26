@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-// eslint-disable-next-line no-unused-vars -- the rule misses <motion.p>
 import { AnimatePresence, motion } from "motion/react";
 import { Search, X } from "lucide-react";
 
