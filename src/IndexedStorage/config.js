@@ -34,25 +34,6 @@ export const addDoneQuestion = async (slug, isDone) => {
 		};
 	});
 };
-
-export const getDoneQuestion = async (slug) => {
-	await dbReady;
-
-	const tx = db.transaction("isDone", "readonly");
-	const store = tx.objectStore("isDone");
-
-	return new Promise((resolve, reject) => {
-		const request = store.get(slug);
-		request.onsuccess = () => {
-			if (request.result) {
-				resolve(request.result.isDone);
-			} else {
-				resolve(false);
-			}
-		};
-		request.onerror = () => reject("Error fetching question");
-	});
-};
 export const getAllDoneQuestions = async () => {
 	await dbReady;
 
