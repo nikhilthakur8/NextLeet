@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { CustomButton } from "@/components/CustomButton";
 import { Input } from "@/components/ui/input";
+import { TurnstileCheck } from "@/components/TurnstileCheck";
 import { getGithubOAuthLink, getGoogleOAuthLink } from "../../utils/oauthLink";
 import api from "../../api/api";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ export const Register = () => {
 	const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 	const redirectUri = searchParams.get("redirect_uri") || "/";
 	const navigate = useNavigate();
+	const turnstileRef = useRef(null);
+	const [turnstileToken, setTurnstileToken] = useState("");
 	const {
 		register,
 		handleSubmit,
@@ -40,7 +43,10 @@ export const Register = () => {
 	const onSubmit = async (data) => {
 		setLoading(true);
 		try {
-			const response = await api.post("api/auth/register", data);
+			const response = await api.post("api/auth/register", {
+				...data,
+				turnstileToken,
+			});
 			toast.success("Welcome to NextLeet!");
 			if (response.data) navigate(redirectUri);
 		} catch (error) {
@@ -48,6 +54,9 @@ export const Register = () => {
 			toast.error(
 				error?.response?.data?.message || "Something went wrong"
 			);
+			// A token works only once, so get a new one for the next try.
+			setTurnstileToken("");
+			turnstileRef.current?.reset();
 		} finally {
 			setLoading(false);
 		}
@@ -119,10 +128,14 @@ export const Register = () => {
 							className="bg-zinc-900 text-white border border-white/20"
 							errors={errors.password}
 						/>
+						<TurnstileCheck
+							ref={turnstileRef}
+							onToken={setTurnstileToken}
+						/>
 						<CustomButton
 							type="submit"
 							className="w-full !text-base"
-							disabled={loading}
+							disabled={loading || !turnstileToken}
 							variant="white"
 						>
 							{loading ? "Registering..." : "Register"}
