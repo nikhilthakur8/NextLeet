@@ -1,22 +1,22 @@
 import React from "react";
 import { ColourfulText } from "../ui/colourful-text";
-import subscribeUser from "../../appwrite/config";
+import { subscribe } from "../../api/newsletter";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 export const Footer = () => {
 	const handleSubscribe = (e) => {
 		e.preventDefault();
 		const email = document.getElementById("email").value;
-		subscribeUser(email)
+		subscribe(email)
 			.then(() => {
 				toast.success("Subscribed successfully! 🎉", {
 					description: "Thank you for subscribing.",
 				});
 				document.getElementById("email").value = "";
 			})
-			.catch((error) => {
+			.catch(() => {
 				toast.error("Subscription failed! 😢", {
-					description: error.message || "Please try again later.",
+					description: "Please try again later.",
 				});
 			});
 	};
