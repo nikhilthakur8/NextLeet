@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { UserContext } from "./context";
-import axios from "axios";
 import { toast } from "sonner";
 import api from "../api/api";
 export const UserContextProvider = ({ children }) => {
@@ -13,7 +12,6 @@ export const UserContextProvider = ({ children }) => {
 			setUserData(null);
 			toast.success("Logged out successfully");
 		} catch (error) {
-			console.log(error);
 			toast.error(error.response?.data.message || "Failed to log out");
 		}
 	};

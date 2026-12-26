@@ -59,7 +59,7 @@ const TimeComplexityChart = ({
 	const data = {
 		labels: n,
 		datasets: [
-			dataset("constant", (n) => 2),
+			dataset("constant", () => 2),
 			dataset("logarithmic", (n) => Math.log2(n - 2) * 1.7),
 			dataset("linear", (n) => n - 1),
 			dataset("linearithmic", (n) => n * 0.6 * Math.log2(n - 1)),

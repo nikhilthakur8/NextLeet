@@ -80,7 +80,7 @@ export default function RegisterBuddy() {
 					withCredentials: true,
 				}
 			)
-			.then((res) => {
+			.then(() => {
 				if (editable) {
 					toast.success("Buddy profile updated successfully!");
 				} else {
@@ -263,7 +263,7 @@ export default function RegisterBuddy() {
 												color: "red",
 											},
 										].map(
-											({ label, count, color }, idx) => {
+											({ label, count, color }) => {
 												const total =
 													lcData.stats.easySolved +
 													lcData.stats.mediumSolved +

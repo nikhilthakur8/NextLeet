@@ -1,62 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import axios from "axios";
 import { Loading } from "../components/Loading";
 import TimeComplexityChart from "../components/ComplexityChart";
-import { Dialog, DialogContent, DialogTrigger } from "../components/ui/dialog";
 import {
 	Clock,
 	Brain,
 	HardDrive,
 	Info,
 	Star,
-	ThumbsUp,
-	ThumbsDown,
-	BarChart3,
 	LineChart,
 } from "lucide-react";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectLabel,
-	SelectTrigger,
-	SelectValue,
-} from "../components/ui/select";
 import { CustomButton } from "../components/CustomButton";
-const supportedModels = [
-	{
-		id: "openai/gpt-oss-120b",
-		shortName: "GPT-OSS 120B",
-		label: "Experimental",
-	},
-	{
-		id: "llama3-70b-8192",
-		shortName: "LLaMA 3 70B",
-		label: "Recommended",
-	},
-	{
-		id: "deepseek-r1-distill-llama-70b",
-		shortName: "DeepSeek 70B",
-		label:"Thinking Ability"
-	},
-	{
-		id: "meta-llama/llama-4-scout-17b-16e-instruct",
-		shortName: "LLaMA 4 Scout 17B",
-	},
-	{
-		id: "llama-3.3-70b-versatile",
-		shortName: "LLaMA 3.3 70B",
-	},
-	{
-		id: "compound-beta",
-		shortName: "Compound Beta",
-	},
-];
 export default function CodeAnalyzer() {
 	const [code, setCode] = useState("");
-	const [selectedModel, setSelectedModel] = useState("openai/gpt-oss-120b");
 	const [result, setResult] = useState(null);
 	const [loading, setLoading] = useState(false);
 	const analysisRef = useRef(null);
@@ -72,7 +29,6 @@ export default function CodeAnalyzer() {
 				`${import.meta.env.VITE_BACKEND_URL}/api/ai/analyze/complexity`,
 				{
 					code,
-					model: selectedModel,
 				},
 				{
 					withCredentials: true,
@@ -111,7 +67,6 @@ export default function CodeAnalyzer() {
 		document.title = "Code Analyzer | NextLeet";
 		window.scrollTo(0, 0);
 	}, []);
-	const ai = ["Chat Gpt", "DeepSeek", "Gemini", "Claude", "LLama"];
 	return (
 		<div className="p-4 pt-28 md:pt-32 px-5 md:px-20 min-h-screen text-sm md:text-lg max-w-5xl mx-auto text-gray-300">
 			<div className="flex flex-col gap-y-3">
@@ -119,40 +74,6 @@ export default function CodeAnalyzer() {
 					Code Analyzer <span className="text-yellow-500">✨</span>
 				</h1>
 
-				<div className="flex items-center justify-end my-2">
-					<Select
-						defaultValue={selectedModel}
-						onValueChange={setSelectedModel}
-					>
-						<SelectTrigger className="rounded-xl border text-sm md:text-lg border-gray-800 bg-gray-900 text-gray-200 hover:border-gray-600 focus:ring-2 focus:ring-emerald-500 focus:outline-none px-5 min-w-64">
-							<SelectValue
-								placeholder="Select AI Model"
-								className="text-gray-400"
-							/>
-						</SelectTrigger>
-						<SelectContent className="bg-gray-900 text-gray-200 border border-gray-700 rounded-lg shadow-lg">
-							<SelectGroup>
-								<SelectLabel className="text-gray-400">
-									Select AI Model
-								</SelectLabel>
-								{supportedModels.map((model) => (
-									<SelectItem
-										key={model.id}
-										value={model.id}
-										className="cursor-pointer text-base md:text-lg rounded-md px-2 py-1 focus:bg-gray-800"
-									>
-										{model.shortName}
-										{model.label && (
-											<span className="text-xs text-gray-500">
-												({model.label})
-											</span>
-										)}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</SelectContent>
-					</Select>
-				</div>
 				<textarea
 					value={code}
 					spellCheck="false"

@@ -90,7 +90,6 @@ function calculateAcceptanceRateScore(acRate) {
 }
 
 export const getTotalScore = (topics = [], acRate, leetcodeDifficultyTag) => {
-	console.log(topics, acRate, leetcodeDifficultyTag);
 	let topicsScore = 0;
 	let acRateScore = calculateAcceptanceRateScore(acRate);
 	let leetcodeTagScore = 0;

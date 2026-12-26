@@ -65,3 +65,37 @@ export function Arrow({ x, y, length = 40 }) {
 		/>
 	);
 }
+
+export function Database({ x, y, width = 56, height = 60 }) {
+	const rx = width / 2;
+	return (
+		<>
+			<path
+				d={`M${x} ${y}v${height}c0 5 ${rx * 0.45} 9 ${rx} 9s${rx} -4 ${rx} -9v${-height}`}
+				{...fill}
+			/>
+			<ellipse cx={x + rx} cy={y} rx={rx} ry="9" {...fill} />
+		</>
+	);
+}
+
+export function Table({ x, y, columns, rows, cell = 28, row = 18, children }) {
+	const width = columns * cell;
+	const height = rows * row;
+	const lines = [
+		...Array.from({ length: columns - 1 }, (_, i) => `M${x + (i + 1) * cell} ${y}v${height}`),
+		...Array.from({ length: rows - 1 }, (_, i) => `M${x} ${y + (i + 1) * row}h${width}`),
+	];
+	return (
+		<>
+			{children}
+			<rect x={x} y={y} width={width} height={height} rx="4" />
+			<path d={`M${x} ${y + row}v-${row - 4}a4 4 0 0 1 4-4h${width - 8}a4 4 0 0 1 4 4v${row - 4}z`} {...fill} stroke="none" />
+			<path d={lines.join("")} opacity="0.5" />
+		</>
+	);
+}
+
+export const Shade = (props) => (
+	<rect fill="currentColor" fillOpacity="0.3" stroke="none" {...props} />
+);

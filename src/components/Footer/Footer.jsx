@@ -75,8 +75,8 @@ export const Footer = () => {
 					</h5>
 					<ul className="space-y-4 text-sm md:text-base text-gray-300">
 						<li>
-							<Link to="/coming-soon" className="hover:underline">
-								Feature Request
+							<Link to="/shortcuts" className="hover:underline">
+								Shortcuts
 							</Link>
 						</li>
 						<li>
@@ -87,11 +87,6 @@ export const Footer = () => {
 								Company Wise Sheet
 							</Link>
 						</li>
-						{/* <li>
-							<Link className="hover:underline" to="/analyze">
-								Code Analyzer
-							</Link>
-						</li> */}
 						<li>
 							<Link to="/analyze" className="hover:underline">
 								Analyzer
@@ -126,11 +121,6 @@ export const Footer = () => {
 								X
 							</Link>
 						</li>
-						{/* <li>
-							<Link className="hover:underline" to="/analyze">
-								Code Analyzer
-							</Link>
-						</li> */}
 						<li>
 							<Link
 								to="https://code.nextleet.com"
@@ -164,10 +154,6 @@ export const Footer = () => {
 					NEXTLEET
 				</h2>
 			</div>
-
-			{/* <div className="text-center text-md md:text-xl py-5">
-				Made with 💗 by NextLeet Team
-			</div> */}
 		</footer>
 	);
 };

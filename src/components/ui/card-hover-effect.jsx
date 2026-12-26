@@ -1,5 +1,4 @@
 import { useState } from "react";
-// eslint-disable-next-line no-unused-vars -- the rule misses <motion.span>
 import { AnimatePresence, motion } from "motion/react";
 
 // Based on Aceternity UI "Card Hover Effect": a background slides to the card

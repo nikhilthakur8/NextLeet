@@ -1,5 +1,7 @@
 import dbms from "./covers/dbms";
 import oop from "./covers/oop";
+import operatingSystems from "./covers/operatingSystems";
+import sql from "./covers/sql";
 import systemDesign from "./covers/systemDesign";
 
 // The drawing at the top of a chapter's card, by subject and chapter slug.
@@ -10,6 +12,11 @@ const COVERS = {
 	},
 	oop: { color: "bg-[#25173a] text-[#c3a0f0]", drawings: oop },
 	dbms: { color: "bg-[#10291d] text-[#86d6ab]", drawings: dbms },
+	sql: { color: "bg-[#2e210c] text-[#ecc27a]", drawings: sql },
+	"operating-systems": {
+		color: "bg-[#33161a] text-[#f0a0a8]",
+		drawings: operatingSystems,
+	},
 };
 
 export function ChapterCover({ subject, chapter }) {

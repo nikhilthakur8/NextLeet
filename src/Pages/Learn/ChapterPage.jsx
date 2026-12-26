@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -11,6 +11,7 @@ import {
 import chaptersBySubject from "virtual:chapters";
 import { SUBJECTS, getFolder } from "../../content/subjects";
 import { Loading } from "../../components/Loading";
+import { NotFound } from "../NotFound";
 import {
 	Sheet,
 	SheetContent,
@@ -45,8 +46,7 @@ export default function ChapterPage() {
 	const chapter = chapters?.find((item) => item.slug === slug);
 	const { progress, updateChapter } = useProgress();
 
-	if (!chapter)
-		return <Navigate to={subject ? `/learn/${subject.slug}` : "/learn"} replace />;
+	if (!chapter) return <NotFound />;
 	return (
 		<Reader
 			key={subject.slug}

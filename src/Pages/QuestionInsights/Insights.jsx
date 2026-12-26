@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Badge } from "../../components/ui/badge";
 import { CustomButton } from "../../components/CustomButton";
 import { Loading } from "../../components/Loading";
@@ -7,27 +7,22 @@ import {
 	CheckCircle2,
 	Crown,
 	Verified,
-	Lightbulb,
 	TrendingUp,
 	Users,
 	Heart,
 	ThumbsDown,
-	Target,
 	Building2,
 	Eye,
 	CheckCircle,
-	MessageSquare,
 	Briefcase,
 } from "lucide-react";
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
 } from "../../components/ui/dialog";
-import { toast } from "sonner";
 import { getCompaniesByQuestionSlug } from "../../api/sheet";
 import { getQuestionDetailsBySlug } from "../../api/question";
 import { getTotalScore } from "../../utils/nextleetScore";
@@ -128,7 +123,7 @@ export default function QuestionInsights({ titleSlug }) {
 			.then((data) => {
 				setCompanyTags(data);
 			})
-			.catch((error) => {})
+			.catch(() => {})
 			.finally(() => {
 				setLoading(false);
 			});
@@ -137,7 +132,7 @@ export default function QuestionInsights({ titleSlug }) {
 			.then((data) => {
 				setQuestionData((prevData) => ({ ...prevData, ...data }));
 			})
-			.catch((error) => {})
+			.catch(() => {})
 			.finally(() => {
 				setLoading(false);
 			});

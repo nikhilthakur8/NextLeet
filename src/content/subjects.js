@@ -49,6 +49,32 @@ export const SUBJECTS = [
 			"composite index",
 		],
 	},
+	{
+		slug: "sql",
+		title: "SQL",
+		description:
+			"Joins, subqueries, window functions and the classic interview queries, with real results.",
+		searchExamples: [
+			"left join",
+			"second highest",
+			"running total",
+			"NOT IN",
+			"upsert",
+		],
+	},
+	{
+		slug: "operating-systems",
+		title: "Operating Systems",
+		description:
+			"Processes, scheduling, deadlocks, memory and files, with every answer worked out.",
+		searchExamples: [
+			"round robin",
+			"race condition",
+			"page fault",
+			"Banker's algorithm",
+			"zombie",
+		],
+	},
 ];
 
 export const getFolder = (subject, language) =>

@@ -1,7 +1,6 @@
 import { useParams } from "react-router-dom";
-import { useEffect } from "react";
 import QuestionInsights from "../../Pages/QuestionInsights/Insights";
-export const DirectQuestionTag = ({}) => {
+export const DirectQuestionTag = () => {
 	
 	const { titleSlug } = useParams();
 	return (

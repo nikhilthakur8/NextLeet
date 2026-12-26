@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useEffect } from "react";
 
 export const FeatureRequestCard = ({ request, onVote }) => {
 	const [voting, setVoting] = useState({ upvote: false, downvote: false });

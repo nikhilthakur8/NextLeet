@@ -39,7 +39,7 @@
 ## Tech Stack
 
 -   **Frontend:** React, Tailwind CSS
--   **Backend:** Node.js,Appwrite, Express
+-   **Backend:** Node.js, Express, MongoDB
 -   **Database:** MongoDB
 -   **Authentication:** Google OAuth
 -   **Deployment:** Vercel / Netlify

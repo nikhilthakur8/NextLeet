@@ -105,7 +105,7 @@ export const Question = React.memo(
 					</p>
 					<p
 						className="text-gray-600 hidden sm:block hover:bg-gray-700 p-2 rounded-full"
-						onClick={(e) => {
+						onClick={() => {
 							addDoneQuestion(details.titleSlug, !isDone);
 							setCompletedQuestions((prev) => {
 								if (prev.includes(details.titleSlug)) {

@@ -3,6 +3,8 @@ const COVERS = {
 	"system-design": { color: "bg-[#0d2136] text-[#7db9ee]", Drawing: Servers },
 	oop: { color: "bg-[#25173a] text-[#c3a0f0]", Drawing: ClassDiagram },
 	dbms: { color: "bg-[#10291d] text-[#86d6ab]", Drawing: Tables },
+	sql: { color: "bg-[#2e210c] text-[#ecc27a]", Drawing: Query },
+	"operating-systems": { color: "bg-[#33161a] text-[#f0a0a8]", Drawing: Chip },
 };
 
 export function SubjectCover({ slug }) {
@@ -97,6 +99,39 @@ function TableBox({ x, y }) {
 			<rect x={x} y={y + 36} width="33" height="18" fill="currentColor" fillOpacity="0.35" stroke="none" />
 			<path d={`M${x} ${y + 18}h100M${x + 33} ${y + 18}v54M${x + 66} ${y + 18}v54`} />
 			<path d={`M${x} ${y + 36}h100M${x} ${y + 54}h100`} opacity="0.5" />
+		</>
+	);
+}
+
+// A query and the rows it returns
+function Query() {
+	return (
+		<>
+			<rect x="40" y="35" width="130" height="100" rx="5" fill="currentColor" fillOpacity="0.14" />
+			<g fill="currentColor" stroke="none" fontSize="13" fontFamily="ui-monospace, Menlo, monospace">
+				<text x="54" y="63">SELECT *</text>
+				<text x="54" y="90">FROM users</text>
+				<text x="54" y="117">WHERE ...</text>
+			</g>
+			<path d="M182 85h34m-7 -7l7 7l-7 7" opacity="0.55" />
+			<TableBox x={228} y={49} />
+		</>
+	);
+}
+
+// A CPU chip with its pins
+function Chip() {
+	return (
+		<>
+			<path
+				d={[60, 85, 110].map((y) => `M110 ${y}h30M220 ${y}h30`).join("") + [155, 180, 205].map((x) => `M${x} 20v25M${x} 125v25`).join("")}
+				opacity="0.55"
+			/>
+			<rect x="140" y="45" width="80" height="80" rx="6" fill="currentColor" fillOpacity="0.14" />
+			<rect x="158" y="63" width="44" height="44" rx="4" fill="currentColor" fillOpacity="0.2" />
+			<text x="180" y="89" fill="currentColor" stroke="none" fontSize="13" textAnchor="middle" fontFamily="ui-monospace, Menlo, monospace">
+				CPU
+			</text>
 		</>
 	);
 }
