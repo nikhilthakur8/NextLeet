@@ -1,4 +1,4 @@
-import { Client, Databases, ID, Query } from "appwrite";
+import { Client, Databases, Query } from "appwrite";
 const client = new Client();
 client
 	.setEndpoint(import.meta.env.VITE_APPWRITE_ENDPOINT) // Your API Endpoint
@@ -10,37 +10,6 @@ function getLocalDateString(date) {
 	const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${year}-${month}-${day}`;
-}
-
-export default async function subscribeUser(email) {
-	if (!email || !/\S+@\S+\.\S+/.test(email)) {
-		throw new Error("Invalid email format");
-	}
-	try {
-		const existingUser = await databases.listDocuments(
-			import.meta.env.VITE_APPWRITE_DATABASE_ID,
-			import.meta.env.VITE_APPWRITE_COLLECTION_ID,
-			[
-				Query.equal("email", email),
-				Query.equal("isSubscribed", true),
-				Query.select(["email"]),
-			]
-		);
-		if (existingUser.total > 0) {
-			throw new Error("Email already subscribed");
-		}
-		await databases.createDocument(
-			import.meta.env.VITE_APPWRITE_DATABASE_ID,
-			import.meta.env.VITE_APPWRITE_COLLECTION_ID,
-			ID.unique(),
-			{
-				email: email,
-				isSubscribed: true,
-			}
-		);
-	} catch (error) {
-		throw new Error(error.message);
-	}
 }
 
 const requiredDetails = [
