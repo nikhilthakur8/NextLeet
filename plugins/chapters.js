@@ -40,6 +40,8 @@ const getFolders = (subject) =>
 		getFolder(subject),
 	];
 const isChapter = (file) => file.startsWith(CONTENT_DIR) && file.endsWith(".md");
+// Without this, "Step 4 - Wrap up" gets the slug "step-4---wrap-up".
+const toSlugText = (title) => title.replaceAll(" - ", " ");
 const escapeHtml = (text) =>
 	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
@@ -47,7 +49,7 @@ function createMarkdown(url, slugger, onSubheading) {
 	return new Marked({
 		renderer: {
 			heading({ tokens, depth, text }) {
-				const id = slugger.slug(text);
+				const id = slugger.slug(toSlugText(text));
 				const label = this.parser.parseInline(tokens);
 				if (depth === 3) onSubheading({ slug: id, title: text });
 				return `<h${depth} id="${id}">${label}</h${depth}>`;
@@ -111,7 +113,7 @@ function parseChapter(file) {
 	for (const token of markdown.lexer(content)) {
 		if (token.type === "heading" && token.depth === 2) {
 			current = {
-				slug: slugger.slug(token.text),
+				slug: slugger.slug(toSlugText(token.text)),
 				title: token.text,
 				subheadings: [],
 				html: "",
