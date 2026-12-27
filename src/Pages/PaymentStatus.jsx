@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 import api from "../api/api";
 import { Spotlight } from "../components/ui/Spotlight";
 import { PLANS } from "./Pricing/plans";
@@ -134,9 +136,45 @@ const StatusIcon = ({ icon, color }) => (
 const Row = ({ label, children }) => (
 	<div className="flex justify-between gap-6 py-2.5">
 		<dt className="text-neutral-500">{label}</dt>
-		<dd className="text-right break-all text-neutral-200">{children}</dd>
+		<dd className="text-neutral-200">{children}</dd>
 	</div>
 );
+
+const OrderIdRow = ({ orderId }) => {
+	const [copied, setCopied] = useState(false);
+
+	const copy = async () => {
+		try {
+			await navigator.clipboard.writeText(orderId);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			toast.error("Couldn't copy the order ID.");
+		}
+	};
+
+	return (
+		<div className="flex items-center gap-6 py-2.5">
+			<dt className="shrink-0 text-neutral-500">Order ID</dt>
+			<dd className="ml-auto flex min-w-0 items-center gap-2 text-neutral-200">
+				<span className="max-w-40 truncate" title={orderId}>
+					{orderId}
+				</span>
+				<button
+					onClick={copy}
+					aria-label="Copy order ID"
+					className="-m-1 shrink-0 cursor-pointer p-1 text-neutral-400 transition-colors hover:text-neutral-100"
+				>
+					{copied ? (
+						<Check className="size-4 text-green-500" />
+					) : (
+						<Copy className="size-4" />
+					)}
+				</button>
+			</dd>
+		</div>
+	);
+};
 
 export const PaymentStatus = () => {
 	const [searchParams] = useSearchParams();
@@ -203,7 +241,7 @@ export const PaymentStatus = () => {
 									{view === "paid" && (
 										<Row label="Amount paid">₹{order.order_amount}</Row>
 									)}
-									<Row label="Order ID">{orderId}</Row>
+									<OrderIdRow orderId={orderId} />
 								</dl>
 							)}
 
