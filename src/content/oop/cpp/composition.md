@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000009
 number: 9
 title: Composition
 description: "A whole that owns its parts, and why it often beats inheritance."

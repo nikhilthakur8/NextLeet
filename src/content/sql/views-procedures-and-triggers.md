@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000020c
 number: 12
 title: Views, Procedures and Triggers
 description: "Save queries and logic inside the database, and when it is better not to."

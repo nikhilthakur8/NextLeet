@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000304
 number: 4
 title: CPU Scheduling
 description: "FCFS, SJF, SRTF, Round Robin, priority and MLFQ, each worked out step by step."

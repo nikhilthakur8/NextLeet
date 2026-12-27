@@ -1,5 +1,4 @@
 ---
-id: 68a376ea169e3f7abce77cb6
 number: 20
 title: Metrics Monitoring and Alerting System
 description: Collect, store and query metrics, and alert on them.

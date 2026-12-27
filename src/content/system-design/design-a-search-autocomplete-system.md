@@ -1,5 +1,4 @@
 ---
-id: 68a36c01169e3f7abce77c85
 number: 13
 title: Design A Search Autocomplete System
 description: Suggest popular searches as the user types.

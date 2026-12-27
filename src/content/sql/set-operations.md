@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000207
 number: 7
 title: Set Operations
 description: "Stack results on top of each other with UNION, INTERSECT and EXCEPT."

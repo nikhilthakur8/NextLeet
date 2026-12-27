@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000201
 number: 1
 title: SELECT, WHERE and ORDER BY
 description: "Read columns, filter rows, sort them, and the order in which a query really runs."

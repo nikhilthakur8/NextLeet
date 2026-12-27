@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000104
 number: 4
 title: Relational Algebra
 description: "The operations behind every SQL query. Mostly for exams and GATE."

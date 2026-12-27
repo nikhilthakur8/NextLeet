@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000005
 number: 5
 title: Polymorphism
 description: "One call, different behaviour for each type."

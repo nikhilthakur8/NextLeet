@@ -1,5 +1,4 @@
 ---
-id: 68a3698d169e3f7abce77c72
 number: 8
 title: Design a URL Shortener
 description: Turn long links into short ones and redirect them at scale.

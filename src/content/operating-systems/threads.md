@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000303
 number: 3
 title: Threads
 description: "Processes vs threads, what threads share, user and kernel threads, and thread pools."

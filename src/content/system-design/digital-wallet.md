@@ -1,5 +1,4 @@
 ---
-id: 68a37814169e3f7abce77cc3
 number: 27
 title: Digital Wallet
 description: Transfer balances correctly across distributed nodes.

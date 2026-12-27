@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000208
 number: 8
 title: CTEs and Recursion
 description: "Split a long query into named steps, and walk through a tree with WITH RECURSIVE."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000010c
 number: 12
 title: File Organization and Hashing
 description: "How rows are arranged on disk. Mostly for exams and GATE."

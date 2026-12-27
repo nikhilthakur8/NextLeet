@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000105
 number: 5
 title: Functional Dependencies
 description: "Which column decides which, and how that gives you the keys."

@@ -1,5 +1,4 @@
 ---
-id: 68a37786169e3f7abce77cbc
 number: 24
 title: Real-time Gaming Leaderboard
 description: Rank millions of players in real time.

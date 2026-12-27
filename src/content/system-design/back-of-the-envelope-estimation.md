@@ -1,5 +1,4 @@
 ---
-id: 68a365a8169e3f7abce77c57
 number: 2
 title: Back-of-the-envelope Estimation
 description: Estimate load, storage and latency quickly with a few numbers worth knowing.

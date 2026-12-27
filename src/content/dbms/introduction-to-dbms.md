@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000101
 number: 1
 title: Introduction to DBMS
 description: "What a database system does, and why files are not enough."

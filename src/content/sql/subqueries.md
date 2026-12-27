@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000206
 number: 6
 title: Subqueries
 description: "A query inside a query: single values, lists, EXISTS and correlated subqueries."

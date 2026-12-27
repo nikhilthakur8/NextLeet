@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000203
 number: 3
 title: Functions and CASE
 description: "If-else with CASE, and the text, number and date functions you will really use."

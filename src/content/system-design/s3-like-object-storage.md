@@ -1,5 +1,4 @@
 ---
-id: 68a3c3807856d04801b42040
 number: 25
 title: S3-like Object Storage
 description: Store objects durably and efficiently, as S3 does.

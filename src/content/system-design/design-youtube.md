@@ -1,5 +1,4 @@
 ---
-id: 68a36cba169e3f7abce77c8a
 number: 14
 title: Design YouTube
 description: Upload, transcode and stream video at scale.

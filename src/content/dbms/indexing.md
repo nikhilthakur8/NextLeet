@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000010b
 number: 11
 title: Indexing
 description: "B+ trees, clustered and composite indexes, and why a query ignores one."

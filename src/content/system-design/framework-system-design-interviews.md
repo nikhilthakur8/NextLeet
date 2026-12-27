@@ -1,5 +1,4 @@
 ---
-id: 68a36667169e3f7abce77c5c
 number: 3
 title: A Framework for System Design Interviews
 description: A four-step process for working through any system design interview.

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000030a
 number: 10
 title: File Systems
 description: "Inodes, hard and soft links, how files are placed on disk, permissions and journaling."

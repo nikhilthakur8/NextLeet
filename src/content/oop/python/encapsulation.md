@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000002
 number: 2
 title: Encapsulation
 description: "Keep data private and control how it changes."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000010e
 number: 14
 title: SQL vs NoSQL and Scaling
 description: "Choosing a database, replication, sharding and the CAP theorem."

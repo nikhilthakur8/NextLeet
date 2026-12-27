@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000102
 number: 2
 title: ER Model
 description: "Draw the design first, then turn it into tables."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000109
 number: 9
 title: Concurrency Control
 description: "Serializability, locks, deadlocks and MVCC."

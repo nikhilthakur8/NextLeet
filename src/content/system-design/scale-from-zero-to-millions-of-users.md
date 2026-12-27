@@ -1,5 +1,4 @@
 ---
-id: 68a34758fe6a7d44db153f95
 number: 1
 title: Scale From Zero to Millions of Users
 description: Grow a single server into a system that serves millions of users.

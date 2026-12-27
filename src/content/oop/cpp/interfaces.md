@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000006
 number: 6
 title: Interfaces
 description: "Define what a class must do, not how it does it."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000003
 number: 3
 title: Abstraction
 description: "Show what an object does and hide how it does it."

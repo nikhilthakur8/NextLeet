@@ -1,5 +1,4 @@
 ---
-id: 68a3bf87a26055319c426442
 number: 18
 title: Google Maps
 description: Render maps, plan routes and estimate arrival times.

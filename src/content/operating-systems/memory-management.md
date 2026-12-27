@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000308
 number: 8
 title: Memory Management
 description: "Fragmentation, first fit and best fit, paging, the TLB and segmentation."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000309
 number: 9
 title: Virtual Memory
 description: "Demand paging, page faults, FIFO, LRU and Optimal replacement, and thrashing."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000306
 number: 6
 title: Classic Synchronization Problems
 description: "Producer-consumer, readers-writers and dining philosophers, with code that you can run."

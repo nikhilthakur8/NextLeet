@@ -1,5 +1,4 @@
 ---
-id: 68a37980169e3f7abce77ccb
 number: 17
 title: Nearby Friends
 description: Show friends' live locations as they move.

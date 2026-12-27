@@ -1,5 +1,4 @@
 ---
-id: 68a3bff8a26055319c426445
 number: 19
 title: Distributed Message Queue
 description: Build a durable, partitioned queue with delivery guarantees.

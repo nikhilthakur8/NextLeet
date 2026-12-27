@@ -1,5 +1,4 @@
 ---
-id: 68a3692f169e3f7abce77c6d
 number: 7
 title: Design a Unique ID Generator in Distributed Systems
 description: Generate unique, sortable IDs across many machines.

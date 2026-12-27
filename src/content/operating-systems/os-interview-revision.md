@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000030c
 number: 12
 title: OS Interview Revision
 description: "The differences, formulas and Linux commands to read the evening before an interview."

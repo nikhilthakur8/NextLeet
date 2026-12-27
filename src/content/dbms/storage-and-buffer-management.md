@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000010d
 number: 13
 title: Storage and Buffer Management
 description: "Disks, pages and the buffer pool. Mostly for exams and GATE."

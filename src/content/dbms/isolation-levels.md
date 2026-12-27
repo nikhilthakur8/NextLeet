@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000108
 number: 8
 title: Isolation Levels
 description: "Dirty reads, phantom reads, and how much safety you pay for."

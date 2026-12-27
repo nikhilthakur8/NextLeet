@@ -1,5 +1,4 @@
 ---
-id: 68a37768169e3f7abce77cba
 number: 23
 title: Distributed Email Service
 description: Send, receive, store and search email at scale.
