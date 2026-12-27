@@ -1,53 +1,67 @@
-import { Button } from "../ui/moving-border.jsx";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Spotlight } from "../ui/Spotlight.jsx";
-import { NewBadge } from "../NewBadge.jsx";
-import { Highlighter } from "@/components/magicui/highlighter";
+import { ArrowRight } from "lucide-react";
+import { ContainerScroll } from "../ui/container-scroll-animation";
+import { ContainerTextFlip } from "../ui/container-text-flip";
+import { HoverBorderGradient } from "../ui/hover-border-gradient";
+import { Spotlight } from "../ui/Spotlight";
+import { COMPANIES } from "./companies";
+import { SheetPreview } from "./SheetPreview";
+
+const HERO_COMPANIES = COMPANIES.slice(0, 6);
+
+const pickCompanies = () => {
+	const start = Math.floor(Math.random() * HERO_COMPANIES.length);
+	return [...HERO_COMPANIES.slice(start), ...HERO_COMPANIES.slice(0, start)];
+};
 
 export const Hero = () => {
+	const [companies] = useState(pickCompanies);
+	const [names] = useState(() => companies.map(({ name }) => name));
+
 	return (
-		<div className="min-h-svh w-full bg-black z-10 flex items-center justify-center flex-col px-5 md:px-10 space-y-5 relative">
-			<div className="overflow-hidden hidden sm:block absolute top-0 -z-10 w-full h-[40rem]">
+		<section className="relative overflow-hidden px-5 pt-28 pb-10 md:pt-36">
+			<div className="absolute inset-x-0 top-0 hidden h-[40rem] overflow-hidden sm:block">
 				<Spotlight />
 			</div>
-
-			<div className="text-center max-w-4xl">
-				<h1 className="md:text-6xl text-4xl font-bold bg-gradient-to-t pb-4 from-neutral-500 to-neutral-300 bg-clip-text space-y-2 relative text-transparent">
-					<Highlighter
-						action="underline"
-						strokeWidth="1.5px"
-						color="#FF9800"
-						padding="2px"
-						animationDuration={1000}
-					>
-						NextLeet
-					</Highlighter>
-					<br />
-					Faster. Smarter. Sharper.
-				</h1>
-
-				<p className="text-neutral-300 md:text-xl xl:text-xl text-sm max-w-3xl mx-auto">
-					Take your coding prep to the next level with insights,
-					analysis, and company-wise curated sheets.
-				</p>
-
-				<div className="mt-6 inline-block">
-					<Link
-						to="/learn"
-						rel="noopener noreferrer"
-						className="relative"
-					>
-						<Button
-							borderRadius="4rem"
-							className="bg-white cursor-pointer dark:bg-neutral-950/[0.8] text-black dark:text-neutral-400 px-5 border-neutral-200 dark:border-neutral-800 text-base md:text-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
-							duration={5000}
+			<ContainerScroll
+				titleComponent={
+					<div className="relative z-40 mx-auto max-w-4xl text-center">
+						<Link
+							to="/learn"
+							className="group inline-flex items-center gap-2 rounded-full border border-yellow-500/30 bg-yellow-500/10 py-1 pr-3 pl-1 text-sm text-neutral-200 transition-colors hover:border-yellow-500/60"
 						>
-							Learn CS Concepts
-						</Button>
-						<NewBadge className="-top-3">New</NewBadge>
-					</Link>
-				</div>
-			</div>
-		</div>
+							<span className="rounded-full bg-yellow-500 px-2 py-0.5 text-xs font-semibold text-black">
+								New
+							</span>
+							Learn CS concepts
+							<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+						</Link>
+						<h1 className="mt-6 text-3xl leading-snug font-bold tracking-tight text-neutral-50 md:text-6xl md:leading-[1.2]">
+							<span className="sr-only">
+								Know what companies ask before your interview
+							</span>
+							<span aria-hidden="true">
+								Know what <br className="md:hidden" />
+								<ContainerTextFlip words={names} /> asks
+								<br /> before your interview
+							</span>
+						</h1>
+						<p className="mx-auto mt-5 max-w-xl text-balance text-neutral-400 md:text-lg">
+							LeetCode questions asked by 470 companies, sorted by how often
+							they come up.
+						</p>
+						<div className="mt-8">
+							<HoverBorderGradient as={Link} to="/search/sheet">
+								Find your company
+								<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+							</HoverBorderGradient>
+						</div>
+					</div>
+				}
+			>
+				<SheetPreview company={companies[0]} />
+			</ContainerScroll>
+		</section>
 	);
 };

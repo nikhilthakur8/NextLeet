@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
-import { MotionConfig } from "motion/react";
 import {
 	Accordion,
 	AccordionContent,
@@ -9,13 +7,11 @@ import {
 	AccordionTrigger,
 } from "../../components/ui/accordion";
 import { useUserContext } from "../../context/context";
-import { PlanCard } from "./PlanCard";
-import { FAQS, FEATURES, PLANS } from "./plans";
-import { useCheckout } from "./useCheckout";
+import { PlanGrid } from "./PlanGrid";
+import { FAQS, FEATURES } from "./plans";
 
 export const Pricing = () => {
 	const { userData } = useUserContext();
-	const { buy, loadingPlan } = useCheckout();
 	const isInternational = userData?.subscription?.source === "international";
 
 	useEffect(() => {
@@ -24,7 +20,6 @@ export const Pricing = () => {
 	}, []);
 
 	return (
-		<MotionConfig reducedMotion="user">
 			<div className="mx-auto min-h-svh max-w-6xl px-5 pt-28 pb-20 text-neutral-300 md:pt-36">
 				<header className="text-center">
 					<h1 className="text-3xl font-bold tracking-tight text-neutral-100 md:text-5xl">
@@ -37,36 +32,7 @@ export const Pricing = () => {
 					</p>
 				</header>
 
-				{!isInternational && (
-					<>
-						<div className="mt-10 grid gap-4 md:mt-16 md:gap-5 md:grid-cols-3">
-							{PLANS.map((plan, index) => (
-								<PlanCard
-									key={plan.id}
-									plan={plan}
-									index={index}
-									loggedIn={Boolean(userData)}
-									loadingPlan={loadingPlan}
-									onBuy={buy}
-								/>
-							))}
-						</div>
-						<p className="mt-10 text-center text-xs text-neutral-500 md:mt-12">
-							By buying a plan, you agree to our{" "}
-							<Link to="/terms" className="underline hover:text-neutral-300">
-								Terms
-							</Link>{" "}
-							and{" "}
-							<Link
-								to="/privacy-policy"
-								className="underline hover:text-neutral-300"
-							>
-								Privacy Policy
-							</Link>
-							. Purchases can't be refunded.
-						</p>
-					</>
-				)}
+				{!isInternational && <PlanGrid />}
 
 				<section className="mx-auto mt-16 max-w-2xl">
 					<h2 className="mb-5 text-2xl font-semibold text-neutral-100">
@@ -104,6 +70,5 @@ export const Pricing = () => {
 					</Accordion>
 				</section>
 			</div>
-		</MotionConfig>
 	);
 };

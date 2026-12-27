@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import chaptersBySubject from "virtual:chapters";
+import { SearchBar } from "../../components/SearchBar";
 import { HoverEffect } from "../../components/ui/card-hover-effect";
 import { SUBJECTS, getFolder } from "../../content/subjects";
 import { NotFound } from "../NotFound";
 import { ChapterCover } from "./components/ChapterCover";
 import { ChapterStatus } from "./components/ChapterStatus";
 import { LanguageSelect } from "./components/LanguageSelect";
-import { SearchBar } from "./components/SearchBar";
 import { loadTopics, searchChapters } from "./searchChapters";
 import { useLanguage } from "./useLanguage";
 import { useProgress } from "./useProgress";
@@ -75,6 +75,7 @@ function Subject({ subject }) {
 				<SearchBar
 					value={query}
 					onChange={setQuery}
+					label="Search chapters and topics"
 					examples={subject.searchExamples}
 				/>
 				<LanguageSelect

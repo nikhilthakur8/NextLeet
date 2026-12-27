@@ -21,17 +21,16 @@ const dbReady = new Promise((resolve, reject) => {
 	};
 });
 
-export const addDoneQuestion = async (slug, isDone) => {
+export const removeDoneQuestions = async (slugs) => {
 	await dbReady;
 
 	const tx = db.transaction("isDone", "readwrite");
 	const store = tx.objectStore("isDone");
-	store.put({ slug, isDone });
+	slugs.forEach((slug) => store.delete(slug));
 
-	return new Promise((resolve) => {
-		tx.oncomplete = () => {
-			resolve(true);
-		};
+	return new Promise((resolve, reject) => {
+		tx.oncomplete = () => resolve();
+		tx.onerror = () => reject(tx.error);
 	});
 };
 export const getAllDoneQuestions = async () => {

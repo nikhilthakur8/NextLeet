@@ -1,164 +1,133 @@
-import React from "react";
-import { ColourfulText } from "../ui/colourful-text";
-import { subscribe } from "../../api/newsletter";
-import { toast } from "sonner";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-export const Footer = () => {
-	const handleSubscribe = (e) => {
-		e.preventDefault();
-		const email = document.getElementById("email").value;
-		subscribe(email)
-			.then(() => {
-				toast.success("Subscribed successfully! 🎉", {
-					description: "Thank you for subscribing.",
-				});
-				document.getElementById("email").value = "";
-			})
-			.catch(() => {
-				toast.error("Subscription failed! 😢", {
-					description: "Please try again later.",
-				});
-			});
-	};
+import { toast } from "sonner";
+import { subscribe } from "../../api/newsletter";
+import { Logo } from "../Logo";
+import { Button } from "../ui/button";
+import { TextHoverEffect } from "../ui/text-hover-effect";
+import { Input } from "../ui/text-input";
+
+const COLUMNS = [
+	{
+		title: "Prepare",
+		links: [
+			{ label: "Company sheets", to: "/search/sheet" },
+			{ label: "Question insights", to: "/insights" },
+			{ label: "Learn CS concepts", to: "/learn" },
+			{ label: "Code Analyzer", to: "/analyze" },
+			{ label: "Premium questions", href: "https://code.nextleet.com" },
+		],
+	},
+	{
+		title: "NextLeet",
+		links: [
+			{ label: "Pricing", to: "/pricing" },
+			{ label: "Shortcuts", to: "/shortcuts" },
+			{ label: "Feature requests", to: "/feature-requests" },
+			{ label: "Sponsor", href: "https://github.com/sponsors/nikhilthakur8" },
+		],
+	},
+	{
+		title: "Help",
+		links: [
+			{ label: "Contact us", href: "mailto:support@nextleet.com" },
+			{ label: "X", href: "https://x.com/nikhilthakur80" },
+			{ label: "Terms", to: "/terms" },
+			{ label: "Privacy", to: "/privacy-policy" },
+		],
+	},
+];
+
+const FooterLink = ({ label, to, href }) => {
+	const className = "transition-colors hover:text-neutral-100";
+	if (to)
+		return (
+			<Link to={to} className={className}>
+				{label}
+			</Link>
+		);
 	return (
-		<footer className="mt-36 xl:mt-48 pb-10 max-w-screen text-gray-400">
-			<div className="border border-gray-800 mx-5 md:mx-10"></div>
-			<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-10  gap-y-10 md:gap-x-12 lg:px-12 px-7 py-12 md:py-16">
-				<div className="xl:col-span-3">
-					<h3 className="font-bold text-3xl sm:text-4xl md:text-5xl mb-3">
-						<ColourfulText text="NextLeet" />
-					</h3>
-					<p className="text-sm md:text-base text-gray-300">
-						NextLeet helps you prepare smarter with coding insights,
-						code analysis, and company-wise interview preparation
-						tools.
-					</p>
-				</div>
-
-				{/* Subscribe Section */}
-				<div className="xl:col-span-3">
-					<div className="mb-3 ">
-						<h2 className="font-bold text-xl  tracking-wide md:text-2xl lg:text-3xl  text-gray-300">
-							Subscribe for Updates
-						</h2>
-						<p className="text-sm md:text-base">
-							Never Miss an Update!
-						</p>
-					</div>
-					<form
-						className="flex space-x-2 text-sm  lg:text-base"
-						onSubmit={handleSubscribe}
-					>
-						<input
-							id="email"
-							type="email"
-							placeholder="Enter your email"
-							className="w-full border-emerald-700 border-2 rounded-md px-4 p-2 text-gray-200 focus:outline-none focus:ring-[2px] focus:ring-emerald-600 placeholder:text-gray-500 transition-all duration-300"
-							required
-							autoComplete="off"
-							autoCorrect="off"
-							spellCheck="false"
-							name="email"
-						/>
-						<button
-							type="submit"
-							className="cursor-pointer bg-gray-950/90 text-gray-300 rounded-md border-2 border-gray-600 px-4 py-2"
-						>
-							Subscribe
-						</button>
-					</form>
-				</div>
-
-				<div className="xl:col-span-2">
-					<h5 className="font-bold text-md md:text-lg mb-2 text-gray-300">
-						Navigate
-					</h5>
-					<ul className="space-y-4 text-sm md:text-base text-gray-300">
-						<li>
-							<Link to="/pricing" className="hover:underline">
-								Pricing
-							</Link>
-						</li>
-						<li>
-							<Link to="/shortcuts" className="hover:underline">
-								Shortcuts
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="/search/sheet"
-								className="hover:underline"
-							>
-								Company Wise Sheet
-							</Link>
-						</li>
-						<li>
-							<Link to="/analyze" className="hover:underline">
-								Analyzer
-							</Link>
-						</li>
-						<li>
-							<Link to="/insights" className="hover:underline">
-								Question Insights
-							</Link>
-						</li>
-					</ul>
-				</div>
-				<div className="xl:col-span-2">
-					<h5 className="font-bold text-md md:text-lg mb-2 text-gray-300">
-						Quicks Links
-					</h5>
-					<ul className="space-y-4 text-sm md:text-base text-gray-300">
-						<li>
-							<Link
-								to="mailto:support@nextleet.com"
-								className="hover:underline"
-							>
-								Contact Us
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="https://x.com/nikhilthakur80"
-								target="_blank"
-								className="hover:underline"
-							>
-								X
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="https://code.nextleet.com"
-								className="hover:underline"
-								target="_blank"
-							>
-								Premium Questions
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="https://github.com/sponsors/nikhilthakur8"
-								target="_blank"
-								className="hover:underline"
-							>
-								Sponsor
-							</Link>
-						</li>
-					</ul>
-				</div>
-			</div>
-
-			<div className="overflow-hidden w-full">
-				<h2
-					className="text-[4rem] sm:text-[6rem] md:text-[8rem] lg:text-[12rem] font-bold text-center tracking-tighter leading-none w-full mx-auto !text-transparent !bg-clip-text"
-					style={{
-						background:
-							"linear-gradient(rgba(156, 163, 175, 0.9), rgba(75, 85, 99, 0.4))",
-					}}
-				>
-					NEXTLEET
-				</h2>
-			</div>
-		</footer>
+		<a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+			{label}
+		</a>
 	);
 };
+
+const SubscribeForm = () => {
+	const [email, setEmail] = useState("");
+	const [sending, setSending] = useState(false);
+
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		setSending(true);
+		try {
+			await subscribe(email);
+			toast.success("You're subscribed.");
+			setEmail("");
+		} catch {
+			toast.error("Couldn't subscribe you. Please try again.");
+		} finally {
+			setSending(false);
+		}
+	};
+
+	return (
+		<form onSubmit={handleSubmit} className="mt-6 flex max-w-sm gap-2">
+			<Input
+				type="email"
+				name="email"
+				value={email}
+				onChange={(e) => setEmail(e.target.value)}
+				placeholder="Your email"
+				aria-label="Your email"
+				autoComplete="email"
+				required
+				className="h-10 flex-1 rounded-lg border-neutral-800 bg-neutral-950 text-neutral-100 placeholder:text-neutral-500 focus-visible:border-neutral-500 focus-visible:ring-0 dark:bg-neutral-950"
+			/>
+			<Button
+				type="submit"
+				disabled={sending}
+				className="h-10 cursor-pointer rounded-lg bg-neutral-800 text-neutral-100 hover:bg-neutral-700"
+			>
+				Subscribe
+			</Button>
+		</form>
+	);
+};
+
+export const Footer = () => (
+	<footer className="mt-24 border-t border-neutral-800 text-sm text-neutral-400">
+		<div className="mx-auto max-w-6xl px-5 pt-14 pb-8">
+			<div className="grid gap-12 lg:grid-cols-[1.2fr_1.8fr]">
+				<div>
+					<Logo className="gap-3 text-[1.75rem]" iconClassName="size-12 rounded-xl" />
+					<p className="mt-3 max-w-sm leading-relaxed">
+						Know what companies ask before your interview. Get new features
+						and questions by email.
+					</p>
+					<SubscribeForm />
+				</div>
+				<nav className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+					{COLUMNS.map(({ title, links }) => (
+						<div key={title}>
+							<h2 className="font-medium text-neutral-100">{title}</h2>
+							<ul className="mt-4 space-y-3">
+								{links.map((link) => (
+									<li key={link.label}>
+										<FooterLink {...link} />
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+				</nav>
+			</div>
+			<div className="mt-14">
+				<TextHoverEffect text="NEXTLEET" />
+			</div>
+			<p className="mt-6 text-center text-xs text-neutral-500">
+				© {new Date().getFullYear()} NextLeet
+			</p>
+		</div>
+	</footer>
+);

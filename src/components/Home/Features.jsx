@@ -1,128 +1,105 @@
-import { CustomButton } from "../CustomButton";
-import { Link } from "react-router-dom";
-import Marquee from "react-fast-marquee";
-export const CompanyWiseSheetFeature = () => {
-	const latestCompanySheets = [
-		{
-			name: "Google",
-			url: "/sheet/google",
-			logo: "https://img.logo.dev/google.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 2280,
-		},
-		{
-			name: "Meta",
-			url: "/sheet/meta",
-			logo: "https://img.logo.dev/meta.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 1370,
-		},
-		{
-			name: "Amazon",
-			url: "/sheet/amazon",
-			logo: "https://img.logo.dev/amazon.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 2020,
-		},
-		{
-			name: "Microsoft",
-			url: "/sheet/microsoft",
-			logo: "https://img.logo.dev/microsoft.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 1340,
-		},
-		{
-			name: "Bloomberg",
-			url: "/sheet/bloomberg",
-			logo: "https://img.logo.dev/bloomberg.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 1200,
-		},
-		{
-			name: "TikTok",
-			url: "/sheet/tiktok",
-			logo: "https://img.logo.dev/tiktok.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 270,
-		},
-		{
-			name: "Uber",
-			url: "/sheet/uber",
-			logo: "https://img.logo.dev/uber.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 320,
-		},
-		{
-			name: "Apple",
-			url: "/sheet/apple",
-			logo: "https://img.logo.dev/apple.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 270,
-		},
-		{
-			name: "Oracle",
-			url: "/sheet/oracle",
-			logo: "https://img.logo.dev/oracle.com?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ",
-			totalProblems: 270,
-		},
-	];
+import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
+import { COMPANIES } from "./companies";
+import { SUBJECTS } from "../../content/subjects";
 
-	return (
-		<div className="py-12 px-5 md:mx-14 md:rounded-2xl bg-gray-900/40 shadow-2xl">
-			<h2 className="text-center text-3xl md:text-5xl bg-clip-text text-transparent bg-linear-to-t from-gray-500 to-gray-200 font-bold animate-shine pb-3">
-				Company Wise Sheet
-			</h2>
-			<p className="text-gray-400 text-sm md:text-lg text-center italic mb-4">
-				Ace Your Dream Company with Curated Question Sheets
-			</p>
-			<div className="flex justify-center mb-8">
-				<CustomButton
-					className="!rounded-full !text-sm md:!text-xl !bg-blue-500/40 border !border-blue-500/40 hover:!bg-blue-500/50 transition-all duration-300"
-					Tag={Link}
-					to="/search/sheet"
-				>
-					View All Sheets
-				</CustomButton>
-			</div>
-			<div className="overflow-hidden relative z-0">
-				<Marquee
-					delay={0}
-					speed={50}
-					gradient={false}
-					pauseOnHover={true}
-				>
-					{latestCompanySheets.map((company, index) => (
-						<CompanyCard
-							key={index}
-							name={company.name}
-							logo={company.logo}
-							totalProblems={company.totalProblems}
-							url={company.url}
-						/>
-					))}
-				</Marquee>
-			</div>
-		</div>
-	);
-};
-
-// Company Card Component
-const CompanyCard = ({ name, logo, totalProblems, url }) => {
-	return (
-		<div className="bg-gray-900/50 border mx-3 hover:bg-gray-800/70 cursor-pointer border-gray-800/50 my-2 text-white py-5 rounded-2xl shadow-lg hover:shadow-2xl hover:scale-105 transition-all flex flex-col items-center gap-2 md:gap-4 px-5 md:px-10">
-			<img
-				src={logo}
-				alt={`${name} Logo`}
-				loading="lazy"
-				className="md:w-16 md:h-16 w-10 h-10 rounded-xl object-contain"
-			/>
-			<h3 className="text-base md:text-xl font-semibold">{name}</h3>
-
-			<p className="text-sm text-gray-300">
-				<span className="text-orange-400 text-lg md:text-2xl font-bold mr-2">
-					{totalProblems}+
-				</span>
-				Problems
-			</p>
-			<CustomButton
-				className="!rounded-full !text-sm md:!text-base !py-1"
-				Tag={Link}
-				to={url}
+const LearnHeader = () => (
+	<ul className="flex flex-wrap gap-2">
+		{SUBJECTS.map(({ slug, title }) => (
+			<li
+				key={slug}
+				className="rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-200"
 			>
-				View Sheet
-			</CustomButton>
+				{title}
+			</li>
+		))}
+	</ul>
+);
+
+const InsightsHeader = () => (
+	<div>
+		<p className="text-sm text-neutral-400">
+			<span className="font-medium text-neutral-100">Two Sum</span> was asked by
+			115 companies
+		</p>
+		<div className="mt-3 flex -space-x-2">
+			{COMPANIES.slice(0, 6).map(({ slug, logo }) => (
+				<img
+					key={slug}
+					src={logo}
+					alt=""
+					loading="lazy"
+					className="size-10 rounded-full border-2 border-neutral-950"
+				/>
+			))}
 		</div>
-	);
-};
+	</div>
+);
+
+const ProgressHeader = () => (
+	<div>
+		<div className="flex justify-between text-sm">
+			<span className="text-neutral-100">Amazon</span>
+			<span className="text-neutral-400 tabular-nums">84 solved</span>
+		</div>
+		<div className="mt-3 h-2 rounded-full bg-neutral-800">
+			<div className="h-full w-1/3 rounded-full bg-yellow-500" />
+		</div>
+	</div>
+);
+
+const AnalyzerHeader = () => (
+	<div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+		<pre className="overflow-x-auto rounded-lg bg-neutral-900 p-4 text-xs leading-relaxed text-neutral-300">
+			{`for (int i = 0; i < n; i++)
+  if (seen.count(target - a[i]))
+    return true;
+  else seen.insert(a[i]);`}
+		</pre>
+		<dl className="flex gap-6 text-sm sm:flex-col sm:gap-3">
+			<div>
+				<dt className="text-neutral-500">Time</dt>
+				<dd className="font-mono text-green-500">O(n)</dd>
+			</div>
+			<div>
+				<dt className="text-neutral-500">Space</dt>
+				<dd className="font-mono text-yellow-500">O(n)</dd>
+			</div>
+		</dl>
+	</div>
+);
+
+export const Features = () => (
+	<section className="mx-auto max-w-6xl px-5">
+		<h2 className="text-center text-3xl font-bold tracking-tight text-neutral-100 md:text-4xl">
+			Everything for the interview in one place
+		</h2>
+		<BentoGrid className="mt-10">
+			<BentoGridItem
+				className="md:col-span-2"
+				to="/learn"
+				title="Learn CS concepts"
+				description="Short notes for the theory round, with the questions interviewers ask."
+				header={<LearnHeader />}
+			/>
+			<BentoGridItem
+				to="/insights"
+				title="Question insights"
+				description="See which companies asked a question before you spend time on it."
+				header={<InsightsHeader />}
+			/>
+			<BentoGridItem
+				to="/search/sheet"
+				title="Company sheets"
+				description="Tick off questions and see how far you've got for each company."
+				header={<ProgressHeader />}
+			/>
+			<BentoGridItem
+				className="md:col-span-2"
+				to="/analyze"
+				title="Code Analyzer"
+				description="Paste your solution and get its time and space complexity."
+				header={<AnalyzerHeader />}
+			/>
+		</BentoGrid>
+	</section>
+);

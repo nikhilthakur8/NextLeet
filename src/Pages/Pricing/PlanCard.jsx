@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
+import { Button } from "../../components/ui/button";
 import { GlowingEffect } from "../../components/ui/glowing-effect";
 import { MovingBorder } from "../../components/ui/moving-border";
 
 const buttonClass =
-	"mt-5 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+	"mt-5 h-11 w-full cursor-pointer rounded-lg font-semibold";
 
 export const PlanCard = ({ plan, index, loggedIn, loadingPlan, onBuy }) => {
 	const { id, name, price, oldPrice, perMonth, note, recommended } = plan;
@@ -15,7 +16,8 @@ export const PlanCard = ({ plan, index, loggedIn, loadingPlan, onBuy }) => {
 	return (
 		<motion.article
 			initial={{ opacity: 0, y: 24 }}
-			animate={{ opacity: 1, y: 0 }}
+			whileInView={{ opacity: 1, y: 0 }}
+			viewport={{ once: true }}
 			transition={{ duration: 0.45, delay: index * 0.1 }}
 			className={`relative rounded-2xl p-px ${
 				recommended ? "bg-yellow-500/30 md:-my-3" : "bg-neutral-800"
@@ -52,20 +54,17 @@ export const PlanCard = ({ plan, index, loggedIn, loadingPlan, onBuy }) => {
 					{perMonth}
 				</p>
 				{loggedIn ? (
-					<button
+					<Button
 						onClick={() => onBuy(id)}
 						disabled={loadingPlan !== null}
 						className={`${buttonClass} ${buttonColors}`}
 					>
 						{loadingPlan === id ? "Opening payment..." : `Get ${name}`}
-					</button>
+					</Button>
 				) : (
-					<Link
-						to="/login?redirect_uri=/pricing"
-						className={`${buttonClass} ${buttonColors}`}
-					>
-						Get {name}
-					</Link>
+					<Button asChild className={`${buttonClass} ${buttonColors}`}>
+						<Link to="/login?redirect_uri=/pricing">Get {name}</Link>
+					</Button>
 				)}
 			</div>
 		</motion.article>

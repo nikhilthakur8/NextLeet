@@ -9,7 +9,7 @@ import {
 	MobileNavMenu,
 } from "../ui/resizable-navbar";
 import { useState } from "react";
-import { ColourfulText } from "../ui/colourful-text";
+import { Logo } from "../Logo";
 import { Link } from "react-router-dom";
 import { useUserContext } from "../../context/context";
 import { CustomButton } from "../CustomButton";
@@ -27,10 +27,6 @@ export function NavBarNew() {
 	const { userData } = useUserContext();
 	const navItems = [
 		{
-			name: "Home",
-			link: "/",
-		},
-		{
 			name: "Learn",
 			link: "/learn",
 			isNew: true,
@@ -40,11 +36,11 @@ export function NavBarNew() {
 			link: "/analyze",
 		},
 		{
-			name: "Company Wise Sheet",
+			name: "Companies",
 			link: "/search/sheet",
 		},
 		{
-			name: "Q's Insights",
+			name: "Insights",
 			link: "/insights",
 		},
 	];
@@ -55,10 +51,6 @@ export function NavBarNew() {
 		},
 	];
 	const mobileItems = [
-		{
-			name: "Home",
-			link: "/",
-		},
 		{
 			name: "Profile",
 			link: "/profile",
@@ -73,11 +65,11 @@ export function NavBarNew() {
 			link: "/analyze",
 		},
 		{
-			name: "Company Wise Sheet",
+			name: "Companies",
 			link: "/search/sheet",
 		},
 		{
-			name: "Q's Insights",
+			name: "Insights",
 			link: "/insights",
 		},
 	];
@@ -88,9 +80,9 @@ export function NavBarNew() {
 			<Navbar>
 				{/* Desktop Navigation */}
 				<NavBody>
-					<div className="font-bold text-3xl">
-						<ColourfulText text="NextLeet" />
-					</div>
+					<Link to="/">
+						<Logo />
+					</Link>
 					<NavItems
 						items={navItems}
 						onItemClick={itemClick}
@@ -128,7 +120,8 @@ export function NavBarNew() {
 						) : (
 							<>
 								<CustomButton
-									className="!py-1 !rounded-full"
+									variant="white"
+									className="!py-1 !rounded-full !bg-white hover:!bg-neutral-200"
 									to="/login"
 									Tag={Link}
 								>
@@ -142,9 +135,9 @@ export function NavBarNew() {
 				{/* Mobile Navigation */}
 				<MobileNav>
 					<MobileNavHeader>
-						<div className="font-bold text-2xl">
-							<ColourfulText text="NextLeet" />
-						</div>
+						<Link to="/" onClick={() => setIsMobileMenuOpen(false)}>
+							<Logo />
+						</Link>
 						{navItems.length > 0 && (
 							<MobileNavToggle
 								isOpen={isMobileMenuOpen}

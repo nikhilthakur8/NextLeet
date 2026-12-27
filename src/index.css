@@ -63,3 +63,54 @@ html body[data-scroll-locked]:not([data-scroll-no-lock]) {
 	animation: spin3d 4s linear infinite;
 	transform-style: preserve-3d;
 }
+
+[data-radix-popper-content-wrapper]:has(> [data-slot="animated-tooltip"]) {
+	pointer-events: none;
+}
+
+.note-editor {
+	@apply flex-1 p-4 text-base text-neutral-100 outline-none;
+}
+
+.note-editor > * + * {
+	@apply mt-3;
+}
+
+.note-editor h1,
+.note-editor h2,
+.note-editor h3 {
+	@apply text-xl font-semibold;
+}
+
+.note-editor ul {
+	@apply list-disc pl-6;
+}
+
+.note-editor ol {
+	@apply list-decimal pl-6;
+}
+
+.note-editor a {
+	@apply cursor-pointer text-yellow-500 underline;
+}
+
+.note-editor blockquote {
+	@apply border-l-2 border-neutral-700 pl-4 text-neutral-400;
+}
+
+.note-editor code {
+	@apply rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-sm;
+}
+
+.note-editor pre {
+	@apply overflow-x-auto rounded-lg border border-neutral-800 bg-black p-4;
+}
+
+.note-editor pre code {
+	@apply bg-transparent p-0;
+}
+
+.note-editor p.is-editor-empty:first-child::before {
+	@apply pointer-events-none float-left h-0 text-neutral-500;
+	content: attr(data-placeholder);
+}

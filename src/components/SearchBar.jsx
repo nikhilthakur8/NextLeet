@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, X } from "lucide-react";
+import { Button } from "./ui/button";
+import { Input } from "./ui/text-input";
 
-const ROTATE_DELAY = 3000; // ms
+const ROTATE_DELAY = 3000;
 
-// Based on Aceternity UI's Placeholders And Vanish Input, without the vanish
-// effect: that clears the text on Enter, but this search filters as you type.
-export function SearchBar({ value, onChange, examples }) {
+export function SearchBar({ value, onChange, label, examples }) {
 	const placeholders = [
-		"Search chapters and topics",
+		label,
 		...examples.map((example) => `Try “${example}”`),
 	];
 	const count = placeholders.length;
@@ -32,21 +32,24 @@ export function SearchBar({ value, onChange, examples }) {
 	return (
 		<div className="relative h-10 w-full shrink-0 rounded-full md:w-auto md:flex-1 md:shrink border border-neutral-800 bg-neutral-900 transition-colors focus-within:border-neutral-600">
 			<Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-neutral-500" />
-			<input
+			<Input
 				ref={inputRef}
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
-				aria-label="Search chapters and topics"
-				className="size-full rounded-full bg-transparent pr-12 pl-11 text-base text-neutral-100 md:text-sm outline-none"
+				aria-label={label}
+				maxLength={100}
+				className="h-full rounded-full border-0 pr-12 pl-11 text-neutral-100 shadow-none focus-visible:ring-0 dark:bg-transparent"
 			/>
 			{value ? (
-				<button
+				<Button
+					variant="ghost"
+					size="icon"
 					onClick={clear}
 					aria-label="Clear search"
-					className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
+					className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 cursor-pointer rounded-full text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100 dark:hover:bg-neutral-800"
 				>
 					<X className="size-4" />
-				</button>
+				</Button>
 			) : (
 				<div className="pointer-events-none absolute inset-0 flex items-center pr-4 pl-11">
 					<AnimatePresence mode="wait">

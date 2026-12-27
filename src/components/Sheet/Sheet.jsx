@@ -1,505 +1,243 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
-import { getCompanyBySlug, getCompanySheet } from "../../api/sheet";
-import { NotFound } from "../../Pages/NotFound";
-import { Question } from "./Question";
-import * as XLSX from "xlsx";
-import { Loading } from "../Loading";
-import { useSearchParams } from "react-router-dom";
-import {
-	DifficultyFilter,
-	FrequencyFilter,
-	HotTopicsFilter,
-	TimeFrameFilter,
-	TopicFilter,
-	TopicsVisibiltyFilter,
-} from "./Filter";
-import { Link } from "react-router-dom";
-import { getAllDoneQuestions } from "../../IndexedStorage/config";
-import { ArrowLeft, Download, FileText, RotateCcw, Share2 } from "lucide-react";
-import { CustomButton } from "../CustomButton";
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useDebounceValue } from "usehooks-ts";
 import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "../ui/dialog";
-import {
-	TooltipContent,
-	TooltipTrigger,
-	Tooltip,
-	TooltipProvider,
-} from "../ui/tooltip";
+	getCompanyBySlug,
+	getCompanyProgress,
+	getCompanyTopics,
+	getQuestionsPage,
+} from "../../api/sheet";
+import { saveQuestionProgress } from "../../api/questionProgress";
+import { NotFound } from "../../Pages/NotFound";
+import { cn } from "../../service/utils";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
+import { Table, TableBody } from "../ui/table";
+import { TooltipProvider } from "../ui/tooltip";
+import { NoteDialog } from "./NoteDialog";
+import { PagedListStatus } from "./PagedListStatus";
+import { Question } from "./Question";
+import { QuestionSkeletons } from "./QuestionSkeletons";
+import { SheetFilters } from "./SheetFilters";
+import { SheetHeader } from "./SheetHeader";
+import { SheetTableHeader } from "./SheetTableHeader";
+import { SORTS, toSortParams } from "./sorts";
+import { TIMEFRAMES } from "./timeframes";
+import { usePagedList } from "./usePagedList";
+import { useProgressSync } from "./useProgressSync";
 
-export default function Sheet() {
-	const { companyName } = useParams();
+const DIFFICULTY = { 1: "Easy", 2: "Medium", 3: "Hard" };
+const STATUSES = ["solved", "unsolved"];
+const NOTE_FILTERS = ["true", "false"];
+const SEARCH_DELAY = 300;
+
+const readFilters = (params) => {
+	const sort = `${params.get("sortBy") || "frequency"}-${params.get("order") || "desc"}`;
+	const timeframe =
+		params.get("timeframe") || (params.get("hotQuestions") ? "thirtyDays" : "");
+	return {
+		timeframe: TIMEFRAMES.some(({ value }) => value === timeframe)
+			? timeframe
+			: "",
+		difficulty: DIFFICULTY[params.get("difficulty")]
+			? params.get("difficulty")
+			: "",
+		status: STATUSES.includes(params.get("status")) ? params.get("status") : "",
+		hasNote: NOTE_FILTERS.includes(params.get("hasNote"))
+			? params.get("hasNote")
+			: "",
+		selectedTopics: params.get("topics")?.split(",") || [],
+		sort: SORTS.some(({ value }) => value === sort) ? sort : SORTS[0].value,
+	};
+};
+
+const toQuery = (
+	{ timeframe, difficulty, status, hasNote, selectedTopics, sort },
+	search
+) => {
+	return {
+		search,
+		timeframe,
+		difficulty: DIFFICULTY[difficulty],
+		status,
+		hasNote,
+		topics: selectedTopics.join(","),
+		...toSortParams(sort),
+	};
+};
+
+const CompanySheet = ({ companySlug, synced }) => {
 	const [searchParams, setSearchParams] = useSearchParams();
-	// intial All Question Loading
-	const [questions, setQuestions] = useState([]);
-	const [completedQuestions, setCompletedQuestions] = useState([]);
-	const [loading, setLoading] = useState(false);
-	const [isTopicVisible, setTopicVisible] = useState(false);
 	const [search, setSearch] = useState("");
-	const [allTopics, setAllTopics] = useState([]);
-
 	const [company, setCompany] = useState(null);
-	const displayName =
-		company?.name ||
-		companyName.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+	const [topics, setTopics] = useState([]);
+	const [progress, setProgress] = useState(null);
+	const [error, setError] = useState(null);
+	const [solvedChanges, setSolvedChanges] = useState({});
+	const [noteChanges, setNoteChanges] = useState({});
+	const [openQuestion, setOpenQuestion] = useState(null);
+	const [showTopics, setShowTopics] = useState(false);
 
-	const [notFound, setNotFound] = useState(false);
-	useEffect(() => {
-		setNotFound(false);
-		getCompanyBySlug(companyName)
-			.then(setCompany)
-			.catch(({ response }) => setNotFound(response?.status === 404));
-	}, [companyName]);
+	const filters = readFilters(searchParams);
+	const [debouncedSearch] = useDebounceValue(search.trim(), SEARCH_DELAY);
+	const query = toQuery(filters, debouncedSearch);
+	const list = usePagedList(getQuestionsPage, { companySlug, ...query }, synced);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
-	}, []);
-
-	useEffect(() => {
-		window.document.title = `${displayName} Questions Sheet | NextLeet`;
-	}, [displayName]);
-
-	const filter = useMemo(
-		() => ({
-			difficulty: searchParams.get("difficulty") || "",
-			timeFrame: searchParams.get("timeframe") || "",
-			topics: searchParams.get("topics")?.split(",") || "",
-			sortBy: searchParams.get("sortBy") || "frequency",
-			order: searchParams.get("order") || "desc",
-			hotQuestions: searchParams.get("hotQuestions") || "",
-		}),
-		[searchParams]
-	);
-
-	// search question state
-	const fetchQuestions = () => {
-		setLoading(true);
-		getCompanySheet(companyName, filter)
-			.then(async ({ questions, topics }) => {
-				setQuestions(questions);
-				setAllTopics(topics);
-				const done = await getAllDoneQuestions();
-				setCompletedQuestions(
-					questions
-						.map(({ questionId }) => questionId.titleSlug)
-						.filter((titleSlug) => done.includes(titleSlug))
-				);
+		getCompanyBySlug(companySlug)
+			.then((company) => {
+				document.title = `${company.name} Questions | NextLeet`;
+				setCompany(company);
 			})
-			.finally(() => {
-				setLoading(false);
-			});
+			.catch(setError);
+		getCompanyTopics(companySlug).then(setTopics).catch(setError);
+	}, [companySlug]);
+
+	useEffect(() => {
+		if (synced)
+			getCompanyProgress(companySlug).then(setProgress).catch(setError);
+	}, [companySlug, synced]);
+
+	const isSolved = (question) =>
+		solvedChanges[question.questionId.titleSlug] ?? question.isSolved;
+
+	const hasNote = (question) =>
+		noteChanges[question.questionId.titleSlug] ?? question.hasNote;
+
+	const stillMatches = (question) =>
+		(!filters.status ||
+			isSolved(question) === (filters.status === "solved")) &&
+		(!filters.hasNote || hasNote(question) === (filters.hasNote === "true"));
+
+	const loadMore = () => list.loadMore(list.items.filter(stillMatches).length);
+
+	const changeFilters = (changes) =>
+		setSearchParams(
+			(prev) => {
+				const params = new URLSearchParams(prev);
+				params.delete("hotQuestions");
+				Object.entries(changes).forEach(([name, value]) =>
+					value ? params.set(name, value) : params.delete(name)
+				);
+				return params;
+			},
+			{ replace: true }
+		);
+
+	const clearFilters = () => {
+		setSearch("");
+		setSearchParams({}, { replace: true });
 	};
 
-	useEffect(() => {
-		fetchQuestions();
-	}, [companyName, searchParams]);
-
-	const filteredQuestion = questions.filter(
-		({ questionId: { title, questionFrontendId: frontendId } }) =>
-			title.toLowerCase().includes(search.toLowerCase()) ||
-			String(frontendId).toLowerCase().includes(search.toLowerCase())
-	);
-
-	// Notes Dialog
-	useEffect(() => {
-		const stored = localStorage.getItem("questionNotes");
-		if (stored) setNotesMap(JSON.parse(stored));
+	const toggleSolved = useCallback(async (titleSlug, isSolved) => {
+		const apply = (value) => {
+			setSolvedChanges((prev) => ({ ...prev, [titleSlug]: value }));
+			setProgress(
+				(prev) => prev && { ...prev, solved: prev.solved + (value ? 1 : -1) }
+			);
+		};
+		apply(isSolved);
+		try {
+			await saveQuestionProgress([{ titleSlug, isSolved }]);
+		} catch {
+			apply(!isSolved);
+			toast.error("Couldn't save your progress. Please try again.");
+		}
 	}, []);
 
-	const [notesMap, setNotesMap] = useState({});
-	const [notesDialogOpen, setNotesDialogOpen] = useState(false);
-	const [selectedSlug, setSelectedSlug] = useState(null);
+	const markNote = (titleSlug, hasNote) =>
+		setNoteChanges((prev) => ({ ...prev, [titleSlug]: hasNote }));
 
-	useEffect(() => {
-		localStorage.setItem("questionNotes", JSON.stringify(notesMap));
-	}, [notesMap]);
+	if (error?.response?.status === 404) return <NotFound />;
+	if (error)
+		return (
+			<p className="flex min-h-svh items-center justify-center px-5 text-neutral-400">
+				Couldn&apos;t load this sheet. Please refresh the page.
+			</p>
+		);
 
-	const handleSaveNotes = (notes) => {
-		setNotesMap((prev) => ({
-			...prev,
-			[selectedSlug]: notes,
-		}));
-		setSelectedSlug(null);
-		setNotesDialogOpen(false);
-		toast.success("Notes saved successfully!");
-	};
-
-	const handleOpenNotesDialog = (titleSlug) => {
-		setNotesDialogOpen(true);
-		setSelectedSlug(titleSlug);
-	};
-
-	if (notFound) return <NotFound />;
 	return (
-		<div className="min-h-screen text-gray-400 pt-20 md:pt-28 px-5 md:px-12 flex flex-col gap-5">
-			{/* heading */}
-			<Header
-				companyName={companyName}
-				displayName={displayName}
-				website={company?.website}
-				totalQuestions={questions.length}
-				completedQuestions={completedQuestions.length}
+		<div className="mx-auto min-h-svh w-full max-w-6xl px-5 pt-28 md:pt-32">
+			<SheetHeader company={company} progress={progress} />
+			<SheetFilters
 				search={search}
-				questions={questions}
-			/>
-			{/* Filters and Search */}
-			<div className="flex flex-col flex-wrap md:flex-row justify-center md:justify-start gap-3 leading-5 bg-gradient-to-l border border-gray-800  from-gray-950 from-5% via-90%  via-gray-900 to-gray-950 px-5 md:px-10 py-5 rounded-md relative">
-				<TimeFrameFilter
-					searchParams={searchParams}
-					setSearchParams={setSearchParams}
-				/>
-				<DifficultyFilter
-					searchParams={searchParams}
-					setSearchParams={setSearchParams}
-				/>
-				<FrequencyFilter
-					searchParams={searchParams}
-					setSearchParams={setSearchParams}
-				/>
-				<TopicsVisibiltyFilter
-					isTopicVisible={isTopicVisible}
-					setTopicVisible={setTopicVisible}
-				/>
-				<HotTopicsFilter
-					searchParams={searchParams}
-					setSearchParams={setSearchParams}
-				/>
-
-				<TopicFilter
-					searchParams={searchParams}
-					setSearchParams={setSearchParams}
-					allTopics={allTopics}
-				/>
-				<CustomButton
-					className="absolute -top-3 -right-3 !px-2 !py-1"
-					onClick={() => setSearchParams({})}
-				>
-					<RotateCcw className="inline-block size-4" />
-					<span className="hidden md:inline-block ml-1">Reset</span>
-				</CustomButton>
-			</div>
-			{/* Search Input */}
-
-			<NotesDialog
-				open={notesDialogOpen}
-				onOpenChange={setNotesDialogOpen}
-				initialNotes={notesMap[selectedSlug] || ""}
-				onSave={handleSaveNotes}
+				onSearch={setSearch}
+				filters={filters}
+				onChange={changeFilters}
+				onClear={clearFilters}
+				topics={topics}
 			/>
 
-			{/*  Questions List */}
-			<div className="bg-gradient-to-l border border-gray-800 from-gray-950 from-5% via-90%  via-gray-900 to-gray-950 px-5 md:px-10 py-5 rounded-md">
-				<div className="flex items-center my-5">
-					<input
-						type="text"
-						className="w-full px-4 py-2 bg-gray-800 border border-gray-700 focus:border-none text-base md:text-lg ring-3 ring-transparent rounded-md focus:outline-none  focus:ring-emerald-600 text-gray-200"
-						onChange={(e) => {
-							setTimeout(() => {
-								setSearch(e.target.value);
-							}, 1000);
-						}}
-						placeholder="Search questions..."
-					/>
-				</div>
-				{loading ? (
-					<Loading />
+			<div className="mt-6 flex items-center justify-between text-sm text-neutral-400">
+				{list.total === undefined ? (
+					<Skeleton className="h-4 w-24 bg-neutral-800" />
 				) : (
-					<div className="">
-						<div className="text-sm md:text-lg">
-							<div>
-								{filteredQuestion.length > 0 ? (
-									filteredQuestion.map((question, idx) => (
-										<Question
-											key={question.questionId.titleSlug}
-											question={question}
-											isTopicVisible={isTopicVisible}
-											idx={idx + 1}
-											setCompletedQuestions={
-												setCompletedQuestions
-											}
-											isDone={completedQuestions.includes(
-												question.questionId.titleSlug
-											)}
-											handleOpenNotesDialog={
-												handleOpenNotesDialog
-											}
-											notesMap={notesMap}
-										/>
-									))
-								) : (
-									<p className="text-gray-500 text-center mt-5">
-										No questions found.
-									</p>
-								)}
-							</div>
-						</div>
-					</div>
+					<p>
+						{list.total.toLocaleString("en-IN")}{" "}
+						{list.total === 1 ? "question" : "questions"}
+					</p>
 				)}
+				<Button
+					variant="link"
+					onClick={() => setShowTopics((prev) => !prev)}
+					className="h-auto cursor-pointer p-0 font-normal text-neutral-400 hover:text-neutral-100 hover:no-underline"
+				>
+					{showTopics ? "Hide topics" : "Show topics"}
+				</Button>
 			</div>
-		</div>
-	);
-}
-function Header({
-	companyName = "google",
-	displayName,
-	website,
-	totalQuestions = 0,
-	completedQuestions = 0,
-	questions = [],
-}) {
-	return (
-		<div className="bg-gradient-to-l border border-gray-800 from-gray-950 from-5% via-90%  via-gray-900 to-gray-950 px-5 md:px-10 space-y-5 rounded-md py-5">
-			<div className="flex flex-row items-center justify-between text-xs md:text-base">
-				<CustomButton Tag={Link} to="/search/sheet">
-					<ArrowLeft className="inline-block mr-1 size-4" />
-					<span>All Sheets</span>
-				</CustomButton>
-				<div className="flex gap-2">
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<CustomButton
-									onClick={() =>
-										handleSheetDownload(
-											questions,
-											`${
-												companyName
-													.charAt(0)
-													.toUpperCase() +
-												companyName
-													.slice(1)
-													.toLowerCase()
-											}-Sheet.xlsx`,
-											displayName
-										)
-									}
-								>
-									<Download className="inline-block size-4" />
-								</CustomButton>
-							</TooltipTrigger>
-							<TooltipContent
-								className="bg-gray-900 text-normal flex flex-col border-none  text-gray-300"
-								tooltipClassName="fill-gray-900"
-								side="bottom"
-								align="center"
-							>
-								Download Sheet
-							</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<CustomButton
-									onClick={() => {
-										navigator.clipboard.writeText(
-											window.location.href
-										);
-										toast.info("Link copied to clipboard!");
-									}}
-								>
-									<Share2 className="inline-block size-4" />
-								</CustomButton>
-							</TooltipTrigger>
-							<TooltipContent
-								className="bg-gray-900 text-normal flex flex-col border-none  text-gray-300"
-								tooltipClassName="fill-gray-900"
-								side="bottom"
-								align="center"
-							>
-								Share with Folks
-							</TooltipContent>
-						</Tooltip>
+			{(list.items.length > 0 || list.loadingRows) && (
+				<div
+					className={cn(
+						"mt-3 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 transition-opacity",
+						list.refreshing && "opacity-50"
+					)}
+				>
+					<TooltipProvider delayDuration={100}>
+						<Table>
+							<SheetTableHeader sort={filters.sort} onSort={changeFilters} />
+							<TableBody>
+								{list.items.map((question) => {
+									const { titleSlug } = question.questionId;
+									return (
+										<Question
+											key={titleSlug}
+											question={question}
+											isSolved={isSolved(question)}
+											hasNote={hasNote(question)}
+											showTopics={showTopics}
+											onToggleSolved={toggleSolved}
+											onOpenNote={setOpenQuestion}
+										/>
+									);
+								})}
+								{list.loadingRows && <QuestionSkeletons />}
+							</TableBody>
+						</Table>
 					</TooltipProvider>
 				</div>
-			</div>
-			<div className="flex flex-row items-center gap-5">
-				<img
-					src={
-						website &&
-						`https://img.logo.dev/${website}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`
-					}
-					className="h-16 w-16 md:w-20 md:h-20 inline-block mr-2 rounded-xl"
-					alt=""
+			)}
+			<PagedListStatus
+				list={{ ...list, loadMore }}
+				emptyText="No questions match these filters."
+			/>
+
+			{openQuestion && (
+				<NoteDialog
+					question={openQuestion}
+					onSaved={markNote}
+					onClose={() => setOpenQuestion(null)}
 				/>
-				<div className="flex flex-col justify-center">
-					<span className="text-gray-300 text-lg md:text-2xl font-semibold">
-						{displayName}
-					</span>
-					<span className="text-gray-400 text-base md:text-lg">
-						{Math.round(totalQuestions)} Problems
-					</span>
-				</div>
-			</div>
-			<div>
-				<p className="mb-2">
-					Progress
-					<span className="text-base md:text-xl text-gray-300 ml-2">
-						{completedQuestions}/{Math.round(totalQuestions)}
-					</span>
-					<span className="text-sm md:text-lg text-gray-300 ml-1 font-semibold">
-						(
-						{(
-							(completedQuestions /
-								((totalQuestions / 100 || 1) * 100)) *
-							100
-						).toFixed(1)}
-						%)
-					</span>
-				</p>
-				<div className="w-full h-2 md:h-3 rounded-full overflow-hidden bg-gray-400 ">
-					<div
-						className="h-full transform duration-300 bg-emerald-700"
-						style={{
-							width: `${
-								totalQuestions > 0
-									? (completedQuestions / totalQuestions) *
-									  100
-									: 0
-							}%`,
-						}}
-					/>
-				</div>
-			</div>
+			)}
 		</div>
 	);
-}
-export const NotesDialog = ({
-	open,
-	onOpenChange,
-	initialNotes = "",
-	onSave,
-}) => {
-	const [notes, setNotes] = useState(initialNotes);
+};
 
-	// when initialNotes changes (prop updates), sync it
-	useEffect(() => {
-		setNotes(initialNotes || "");
-	}, [initialNotes]);
-
+export default function Sheet() {
+	const { companyName } = useParams();
+	const synced = useProgressSync();
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent
-				className="
-					bg-gray-900 text-gray-100 border border-gray-700
-					w-[90vw] sm:max-w-[66vw] h-[80vh]
-					flex flex-col
-				"
-			>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2 text-gray-100 text-2xl">
-						<FileText className="w-6 h-6 text-gray-300" />
-						Short Notes
-					</DialogTitle>
-					<DialogDescription className="text-gray-400 text-base">
-						Add or edit your quick notes here.
-					</DialogDescription>
-				</DialogHeader>
-
-				<div className="mt-4 flex-1">
-					<textarea
-						className="
-							w-full h-full resize-none bg-gray-800 text-gray-100 focus:outline-none rounded-md placeholder-gray-500 p-3 border border-gray-700"
-						placeholder="Write your notes here..."
-						value={notes}
-						onChange={(e) => setNotes(e.target.value)}
-					/>
-				</div>
-
-				<DialogFooter className="mt-6 flex justify-end gap-2">
-					<DialogClose asChild>
-						<CustomButton
-							variant="outline"
-							className="bg-gray-800 px-10  border-gray-700 text-gray-200 hover:bg-gray-700"
-						>
-							Cancel
-						</CustomButton>
-					</DialogClose>
-					<CustomButton
-						onClick={() => {
-							onSave(notes);
-							onOpenChange(false);
-						}}
-						className="bg-green-700 px-10  hover:bg-green-600 text-gray-100"
-					>
-						Save
-					</CustomButton>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+		<CompanySheet key={companyName} companySlug={companyName} synced={synced} />
 	);
-};
-
-const handleSheetDownload = (questions, fileName, companyName) => {
-	if (!Array.isArray(questions) || questions.length === 0) return;
-
-	const workbook = XLSX.utils.book_new();
-
-	// Loop through each question to build rows
-	const rows = questions.map(({ questionId: q, timeframes }) => {
-		const link = q.isPaidOnly
-			? "https://code.nextleet.com/problem/binary-tree-upside-down"
-			: `https://leetcode.com/problems/${q.titleSlug}`;
-
-		return {
-			"LeetCode Question Number": q.questionFrontendId,
-			Title: q.title,
-			"Title Slug": { f: `HYPERLINK("${link}","${q.titleSlug}")` },
-			Difficulty: q.difficulty,
-			"AC Rate": parseFloat(q.stats.acRate),
-			Topics: q.topicTags.map(({ name }) => name).join(", "),
-			Timeframe: timeframes.join(", "),
-		};
-	});
-
-	// Prepend company name header
-	const headerRow = [{ "LeetCode Question Number": companyName }];
-
-	const worksheetData = [...headerRow, ...rows];
-
-	// Create worksheet
-	const worksheet = XLSX.utils.json_to_sheet(worksheetData, {
-		skipHeader: true,
-	});
-
-	// Merge first row for company name
-	const range = XLSX.utils.decode_range(worksheet["!ref"]);
-	worksheet["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: range.e.c } }];
-
-	// Apply blue + underline style to "Title Slug" column
-	for (let R = 1; R <= questions.length; ++R) {
-		const cellAddress = `C${R + 1}`; // Column C = "Title Slug", +1 because header row
-		const cell = worksheet[cellAddress];
-		if (cell) {
-			cell.s = {
-				font: { color: { rgb: "0000FF" }, underline: true },
-			};
-		}
-	}
-
-	XLSX.utils.book_append_sheet(workbook, worksheet, "Questions");
-
-	const excelBuffer = XLSX.write(workbook, {
-		bookType: "xlsx",
-		type: "array",
-		cellStyles: true,
-	});
-	const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
-
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement("a");
-	link.href = url;
-	link.download = fileName;
-	document.body.appendChild(link);
-	link.click();
-	document.body.removeChild(link);
-	URL.revokeObjectURL(url);
-};
+}

@@ -1,19 +1,21 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import { CompanyRow } from "./CompanyRow";
+import { Features } from "./Features";
 import { Hero } from "./Hero";
-import { CompanyWiseSheetFeature } from "./Features";
-import { OurPlatforms } from "./OurPlatforms";
-import { NewPromotion } from "./NewPromotion";
+import { PricingSection } from "./PricingSection";
+
 export const Home = () => {
 	useEffect(() => {
 		document.title = "NextLeet | Home";
 		window.scrollTo(0, 0);
 	}, []);
+
 	return (
-		<div className="flex flex-col space-y-10 md:space-y-20">
+		<div className="flex flex-col gap-24 pb-24 md:gap-36 md:pb-32">
 			<Hero />
-			<NewPromotion />
-			<CompanyWiseSheetFeature />
-			<OurPlatforms />
+			<CompanyRow />
+			<Features />
+			<PricingSection />
 		</div>
 	);
 };

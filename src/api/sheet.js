@@ -1,22 +1,30 @@
 import api from "./api";
 
-const DIFFICULTY = { 1: "Easy", 2: "Medium", 3: "Hard" };
-
-export const getCompanySheet = async (companySlug, filter) => {
+const getSheet = async (companySlug, params, signal) => {
 	const { data } = await api.get(
 		`/api/sheet/${encodeURIComponent(companySlug)}`,
-		{
-			params: {
-				difficulty: DIFFICULTY[filter.difficulty],
-				timeframe: filter.timeFrame,
-				topics: filter.topics ? filter.topics.join(",") : "",
-				hotQuestions: filter.hotQuestions,
-				sortBy: filter.sortBy,
-				order: filter.order,
-			},
-		}
+		{ params, signal }
 	);
 	return data.data;
+};
+
+export const getCompanyTopics = async (companySlug) => {
+	const { data } = await api.get(
+		`/api/sheet/${encodeURIComponent(companySlug)}/topics`
+	);
+	return data.data;
+};
+
+export const getCompanyProgress = async (companySlug) => {
+	const { data } = await api.get(
+		`/api/sheet/${encodeURIComponent(companySlug)}/progress`
+	);
+	return data.data;
+};
+
+export const getQuestionsPage = async ({ companySlug, ...params }, signal) => {
+	const { questions, pagination } = await getSheet(companySlug, params, signal);
+	return { items: questions, pagination };
 };
 
 export const getCompanyBySlug = async (slug) => {
