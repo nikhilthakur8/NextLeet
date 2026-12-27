@@ -1,132 +1,236 @@
-import React, { useEffect, useState } from "react";
-import { CheckCircle, XCircle, Loader2, Clock } from "lucide-react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { CustomButton } from "../components/CustomButton";
-import axios from "axios";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import api from "../api/api";
+import { Spotlight } from "../components/ui/Spotlight";
+import { PLANS } from "./Pricing/plans";
+
+const ICONS = {
+	check: ["M8 12.5l2.7 2.7L16 9.5"],
+	clock: ["M12 7.5V12l3 2"],
+	cross: ["M9 9l6 6", "M15 9l-6 6"],
+	question: ["M9.7 9.5a2.4 2.4 0 1 1 3.3 2.3c-.6.3-1 .8-1 1.5", "M12 16.3v.1"],
+};
+
+const VIEWS = {
+	loading: {
+		color: "#facc15",
+		title: "Checking your payment",
+		text: "This only takes a moment.",
+	},
+	paid: {
+		color: "#22c55e",
+		icon: "check",
+		title: "You're all set",
+		text: "Pro will be on within 2 minutes.",
+	},
+	unpaid: {
+		color: "#facc15",
+		icon: "clock",
+		title: "Payment not completed",
+		text: "We haven't received a payment for this order. If you've just paid, wait a minute and check again.",
+		canCheck: true,
+		link: "Back to plans",
+	},
+	expired: {
+		color: "#ef4444",
+		icon: "cross",
+		title: "This order has expired",
+		text: "It wasn't paid in time. You can choose a plan and start again.",
+		link: "See plans",
+	},
+	cancelled: {
+		color: "#ef4444",
+		icon: "cross",
+		title: "This order was cancelled",
+		text: "You can choose a plan and start again.",
+		link: "See plans",
+	},
+	unknown: {
+		color: "#facc15",
+		icon: "question",
+		title: "We couldn't check your payment",
+		text: "If you've already paid, don't pay again. Check your connection and try once more.",
+		canCheck: true,
+	},
+	missing: {
+		color: "#ef4444",
+		icon: "cross",
+		title: "Order not found",
+		text: "This link has no order ID.",
+		link: "See plans",
+	},
+};
+
+const STATUS_VIEW = {
+	PAID: "paid",
+	ACTIVE: "unpaid",
+	TERMINATION_REQUESTED: "unpaid",
+	EXPIRED: "expired",
+	TERMINATED: "cancelled",
+};
+
+const buttonClass =
+	"flex h-11 w-full cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors";
+const primaryClass = `${buttonClass} bg-yellow-500 text-black hover:bg-yellow-400`;
+const secondaryClass = `${buttonClass} bg-neutral-800 text-neutral-100 hover:bg-neutral-700`;
+
+const celebrate = async () => {
+	const { default: confetti } = await import("canvas-confetti");
+	const options = {
+		particleCount: 70,
+		spread: 65,
+		startVelocity: 50,
+		colors: ["#facc15", "#22c55e", "#38bdf8", "#f472b6"],
+		disableForReducedMotion: true,
+	};
+	confetti({ ...options, angle: 60, origin: { x: 0, y: 0.75 } });
+	confetti({ ...options, angle: 120, origin: { x: 1, y: 0.75 } });
+};
+
+const StatusIcon = ({ icon, color }) => (
+	<svg
+		viewBox="0 0 24 24"
+		className="mx-auto size-16"
+		fill="none"
+		stroke={color}
+		strokeWidth="1.5"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		{icon ? (
+			<>
+				<motion.circle
+					cx="12"
+					cy="12"
+					r="10"
+					initial={{ pathLength: 0 }}
+					animate={{ pathLength: 1 }}
+					transition={{ duration: 0.5 }}
+				/>
+				{ICONS[icon].map((d) => (
+					<motion.path
+						key={d}
+						d={d}
+						initial={{ pathLength: 0, opacity: 0 }}
+						animate={{ pathLength: 1, opacity: 1 }}
+						transition={{ duration: 0.3, delay: 0.4 }}
+					/>
+				))}
+			</>
+		) : (
+			<>
+				<circle cx="12" cy="12" r="10" stroke="#262626" />
+				<path
+					d="M12 2a10 10 0 0 1 10 10"
+					className="origin-center animate-spin"
+				/>
+			</>
+		)}
+	</svg>
+);
+
+const Row = ({ label, children }) => (
+	<div className="flex justify-between gap-6 py-2.5">
+		<dt className="text-neutral-500">{label}</dt>
+		<dd className="text-right break-all text-neutral-200">{children}</dd>
+	</div>
+);
 
 export const PaymentStatus = () => {
+	const [searchParams] = useSearchParams();
+	const orderId = searchParams.get("orderId");
+	const [view, setView] = useState("loading");
+	const [order, setOrder] = useState(null);
+
+	const checkPayment = useCallback(async () => {
+		if (!orderId) return setView("missing");
+		setView("loading");
+		try {
+			const { data } = await api.get("/api/payments/cashfree/order-status", {
+				params: { orderId },
+			});
+			setOrder(data.data);
+			setView(STATUS_VIEW[data.data.order_status] || "unknown");
+		} catch {
+			setView("unknown");
+		}
+	}, [orderId]);
+
 	useEffect(() => {
 		window.scrollTo(0, 0);
 		document.title = "Payment Status | NextLeet";
-	}, []);
-
-	const [status, setStatus] = useState("loading"); // 'loading', 'success', 'waiting', 'failed'
-	const [orderId, setOrderId] = useState("");
-	const [message, setMessage] = useState("");
-	const [searchParams] = useSearchParams();
-	const navigate = useNavigate();
-
-	const verifyPayment = async (orderIdToCheck) => {
-		setStatus("loading");
-		setMessage("Verifying your payment...");
-		try {
-			const res = await axios.get(
-				`${
-					import.meta.env.VITE_BACKEND_URL
-				}/api/payments/cashfree/order-status?orderId=${orderIdToCheck}`
-			);
-			const data = res.data;
-			if (data.success && data.data.order_status === "PAID") {
-				setStatus("success");
-				setMessage("Your payment was successful! 🎉");
-			} else if (data.success && data.data.order_status === "ACTIVE") {
-				setStatus("waiting");
-				setMessage(
-					"Your payment is being processed. This can take a moment. Please wait or refresh the status."
-				);
-			} else {
-				setStatus("failed");
-				setMessage("Payment failed or incomplete.");
-			}
-		} catch {
-			setStatus("failed");
-			setMessage("Unable to verify payment. Please try again.");
-		}
-	};
+		checkPayment();
+	}, [checkPayment]);
 
 	useEffect(() => {
-		const orderIdFromParams = searchParams.get("orderId");
-		setOrderId(orderIdFromParams);
+		if (view === "paid") celebrate();
+	}, [view]);
 
-		if (!orderIdFromParams) {
-			setStatus("failed");
-			setMessage("Invalid or missing order ID.");
-			return;
-		}
-
-		verifyPayment(orderIdFromParams);
-	}, [searchParams]);
-
-	const icon =
-		status === "loading" ? (
-			<Loader2 className="animate-spin text-yellow-500" size={48} />
-		) : status === "success" ? (
-			<CheckCircle className="text-green-500" size={48} />
-		) : status === "waiting" ? (
-			<Clock className="text-yellow-500 animate-pulse" size={48} />
-		) : (
-			<XCircle className="text-red-500" size={48} />
-		);
+	const { color, icon, title, text, canCheck, link } = VIEWS[view];
+	const plan = PLANS.find(({ id }) => id === order?.order_tags?.plan);
 
 	return (
-		<div className="flex flex-col justify-center items-center min-h-screen text-white p-4">
-			<div className="bg-zinc-800 p-8 rounded-2xl shadow-2xl max-w-md w-full text-center border border-zinc-700">
-				{icon}
-				<h2 className="mt-4 text-2xl font-bold">
-					{status === "loading"
-						? "Verifying Payment..."
-						: status === "success"
-						? "Payment Successful"
-						: status === "waiting"
-						? "Payment Processing"
-						: "Payment Failed"}
-				</h2>
-				<p className="mt-2 text-zinc-400">{message}</p>
-
-				{status === "success" && (
-					<>
-						<p className="mt-1 text-green-400 text-sm">
-							Your Pro plan will be activated within 2 minutes.
-						</p>
-						<CustomButton
-							onClick={() => (window.location.href = "/")}
-							className="mt-4 w-full text-lg"
+		<MotionConfig reducedMotion="user">
+			<div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-24">
+				<Spotlight />
+				<div
+					className="relative z-40 w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-950 p-6 text-center md:p-8"
+					aria-live="polite"
+				>
+					<AnimatePresence mode="wait">
+						<motion.div
+							key={view}
+							initial={{ opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0 }}
+							transition={{ duration: 0.25 }}
 						>
-							Continue
-						</CustomButton>
-					</>
-				)}
+							<StatusIcon icon={icon} color={color} />
+							<h1 className="mt-6 text-2xl font-semibold tracking-tight text-neutral-50">
+								{title}
+							</h1>
+							<p className="mt-2 text-sm leading-relaxed text-balance text-neutral-400">
+								{text}
+							</p>
 
-				{status === "waiting" && (
-					<>
-						<p className="mt-1 text-yellow-400 text-sm">
-							We have received your payment request. It may take a
-							few minutes to confirm.
-						</p>
-						<CustomButton
-							onClick={() => verifyPayment(orderId)}
-							className="mt-4 w-full text-lg"
-						>
-							Refresh Status
-						</CustomButton>
-					</>
-				)}
+							{orderId && (
+								<dl className="mt-6 divide-y divide-neutral-800 border-y border-neutral-800 text-sm">
+									{view === "paid" && plan && (
+										<Row label="Plan">Pro, {plan.name}</Row>
+									)}
+									{view === "paid" && (
+										<Row label="Amount paid">₹{order.order_amount}</Row>
+									)}
+									<Row label="Order ID">{orderId}</Row>
+								</dl>
+							)}
 
-				{orderId && (
-					<p className="mt-1 text-xs text-zinc-500">
-						Order ID: {orderId}
-					</p>
-				)}
-
-				{status === "failed" && (
-					<CustomButton
-						onClick={() => navigate("/upgrade")}
-						className="mt-4 w-full text-lg"
-					>
-						Retry
-					</CustomButton>
-				)}
+							<div className="mt-6 space-y-3 empty:hidden">
+								{view === "paid" && (
+									<a href="/" className={primaryClass}>
+										Start practising
+									</a>
+								)}
+								{canCheck && (
+									<button onClick={checkPayment} className={primaryClass}>
+										Check again
+									</button>
+								)}
+								{link && (
+									<Link
+										to="/pricing"
+										className={canCheck ? secondaryClass : primaryClass}
+									>
+										{link}
+									</Link>
+								)}
+							</div>
+						</motion.div>
+					</AnimatePresence>
+				</div>
 			</div>
-		</div>
+		</MotionConfig>
 	);
 };

@@ -75,6 +75,11 @@ export const Footer = () => {
 					</h5>
 					<ul className="space-y-4 text-sm md:text-base text-gray-300">
 						<li>
+							<Link to="/pricing" className="hover:underline">
+								Pricing
+							</Link>
+						</li>
+						<li>
 							<Link to="/shortcuts" className="hover:underline">
 								Shortcuts
 							</Link>
