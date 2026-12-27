@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000202
 number: 2
 title: Filtering and NULL
 description: "AND, OR, IN, BETWEEN and LIKE, and why NULL makes rows disappear."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000106
 number: 6
 title: Normalization
 description: "Split tables the right way, from 1NF to BCNF and 4NF."

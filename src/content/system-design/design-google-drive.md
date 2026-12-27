@@ -1,5 +1,4 @@
 ---
-id: 68a36d47169e3f7abce77c8f
 number: 15
 title: Design Google Drive
 description: Store, sync and share files across devices.

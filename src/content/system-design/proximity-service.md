@@ -1,5 +1,4 @@
 ---
-id: 68a36dba169e3f7abce77c94
 number: 16
 title: Proximity Service
 description: Find nearby businesses using geospatial indexes.

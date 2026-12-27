@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000010a
 number: 10
 title: Recovery
 description: "How a database comes back correct after a crash."

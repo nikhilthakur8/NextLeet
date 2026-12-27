@@ -1,5 +1,4 @@
 ---
-id: 68a36b74169e3f7abce77c83
 number: 12
 title: Design a Chat System
 description: Deliver one-on-one and group messages in real time, with online presence.

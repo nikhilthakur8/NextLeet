@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000205
 number: 5
 title: Joins
 description: "Inner, left, right, full, cross and self joins, and the mistakes that lose or repeat rows."

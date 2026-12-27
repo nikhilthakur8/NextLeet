@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000305
 number: 5
 title: Synchronization
 description: "Race conditions, critical sections, mutexes, semaphores, monitors and atomics."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000001
 number: 1
 title: Classes and Objects
 description: "What a class is, what an object is, and how to create both."

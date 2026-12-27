@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000103
 number: 3
 title: Relational Model and Keys
 description: "Tables, every type of key, and the rules that keep data correct."

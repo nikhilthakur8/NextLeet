@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000020d
 number: 13
 title: Query Performance
 description: "Read an EXPLAIN plan, add the right index, and fix the usual slow queries."

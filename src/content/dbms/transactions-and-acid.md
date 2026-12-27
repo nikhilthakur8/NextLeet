@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000107
 number: 7
 title: Transactions and ACID
 description: "All or nothing: how a database never loses money halfway."

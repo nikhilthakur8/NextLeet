@@ -1,5 +1,4 @@
 ---
-id: 68a368c3169e3f7abce77c6b
 number: 6
 title: Design a Key-Value Store
 description: Build a distributed store and work through its consistency trade-offs.

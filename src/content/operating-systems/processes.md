@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000302
 number: 2
 title: Processes
 description: "Process memory, states, the PCB, context switches, fork and exec, zombies and IPC."

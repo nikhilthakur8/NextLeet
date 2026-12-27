@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000030b
 number: 11
 title: Disks and I/O
 description: "Disk scheduling, interrupts and DMA, blocking and non-blocking I/O, and RAID."

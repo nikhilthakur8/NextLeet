@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000204
 number: 4
 title: GROUP BY and HAVING
 description: "Count, sum and average by group, and the difference between WHERE and HAVING."

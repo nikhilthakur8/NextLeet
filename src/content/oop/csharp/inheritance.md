@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000004
 number: 4
 title: Inheritance
 description: "Build a new class on top of an existing one."

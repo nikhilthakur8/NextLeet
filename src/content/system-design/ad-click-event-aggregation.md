@@ -1,5 +1,4 @@
 ---
-id: 68a3744e169e3f7abce77cb2
 number: 21
 title: Ad Click Event Aggregation
 description: Aggregate billions of ad clicks accurately in near real time.

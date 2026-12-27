@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000209
 number: 9
 title: Window Functions
 description: "Ranks, running totals and previous rows, without losing any rows to GROUP BY."

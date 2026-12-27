@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000020e
 number: 14
 title: Classic Interview Queries
 description: "The questions that come up again and again, each with a solution that you can run."

@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000020a
 number: 10
 title: INSERT, UPDATE and DELETE
 description: "Change data safely: upserts, updates from another table, and DELETE vs TRUNCATE vs DROP."

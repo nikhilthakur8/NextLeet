@@ -1,5 +1,4 @@
 ---
-id: 68a37740169e3f7abce77cb8
 number: 22
 title: Hotel Reservation System
 description: Take bookings without double-booking under heavy concurrency.

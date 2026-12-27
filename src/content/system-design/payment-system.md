@@ -1,5 +1,4 @@
 ---
-id: 68a377ae169e3f7abce77cbe
 number: 26
 title: Payment System
 description: Move money reliably with retries, idempotency and reconciliation.

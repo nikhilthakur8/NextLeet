@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000008
 number: 8
 title: Aggregation
 description: "A whole made of parts that can live without it."

@@ -1,5 +1,4 @@
 ---
-id: 68a3c3177856d04801b4203e
 number: 28
 title: Stock Exchange
 description: Match orders with very low latency and strict ordering.

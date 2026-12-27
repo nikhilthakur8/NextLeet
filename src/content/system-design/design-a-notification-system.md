@@ -1,5 +1,4 @@
 ---
-id: 68a36a77169e3f7abce77c79
 number: 10
 title: Design a Notification System
 description: Send push, SMS and email notifications reliably.

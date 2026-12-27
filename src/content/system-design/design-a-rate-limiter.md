@@ -1,5 +1,4 @@
 ---
-id: 68a3671d169e3f7abce77c61
 number: 4
 title: Design a Rate Limiter
 description: Compare rate limiting algorithms and run one across many servers.

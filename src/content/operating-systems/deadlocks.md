@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000307
 number: 7
 title: Deadlocks
 description: "The four conditions, prevention, the Banker's algorithm, detection and recovery."

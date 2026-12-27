@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000301
 number: 1
 title: Introduction to Operating Systems
 description: "What an operating system does, the kernel, system calls and what happens at boot."

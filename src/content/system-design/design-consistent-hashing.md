@@ -1,5 +1,4 @@
 ---
-id: 68a3671d169e3f7abce77c62
 number: 5
 title: Design Consistent Hashing
 description: Spread keys across servers so that adding or removing one moves very little data.

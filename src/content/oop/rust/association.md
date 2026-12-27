@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de0000000000000007
 number: 7
 title: Association
 description: "How independent objects know about and use each other."

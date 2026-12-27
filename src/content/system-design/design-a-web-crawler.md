@@ -1,5 +1,4 @@
 ---
-id: 68a369f3169e3f7abce77c74
 number: 9
 title: Design a Web Crawler
 description: Crawl billions of pages politely and without repeating work.

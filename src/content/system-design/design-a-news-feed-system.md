@@ -1,5 +1,4 @@
 ---
-id: 68a36acd169e3f7abce77c7e
 number: 11
 title: Design a News Feed System
 description: Publish posts and build a personal feed for every user.

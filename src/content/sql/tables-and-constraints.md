@@ -1,5 +1,4 @@
 ---
-id: 6b30c0de000000000000020b
 number: 11
 title: Tables and Constraints
 description: "Data types, primary and foreign keys, checks, and how to change a table later."
