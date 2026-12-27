@@ -66,7 +66,7 @@ export const TermsOfService = () => {
 					4. Premium Access
 				</h2>
 				<p className="mb-4 text-gray-300">
-					We offer a 7-day free trial to new users. After the trial,
+					We offer a 3-day free trial to new users. After the trial,
 					certain features may require premium access. Misuse of this
 					policy may lead to account restrictions.
 				</p>
