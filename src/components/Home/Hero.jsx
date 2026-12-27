@@ -53,7 +53,7 @@ export const Hero = () => {
 						</p>
 						<div className="mt-8">
 							<HoverBorderGradient as={Link} to="/search/sheet">
-								Find your company
+								Where will you work next?
 								<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
 							</HoverBorderGradient>
 						</div>

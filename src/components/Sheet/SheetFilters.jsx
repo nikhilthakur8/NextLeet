@@ -1,18 +1,7 @@
-import { useRef } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "../../service/utils";
 import { SearchBar } from "../SearchBar";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from "../ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
 	Select,
 	SelectContent,
@@ -20,94 +9,74 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "../ui/select";
+import { Skeleton } from "../ui/skeleton";
+import { DIFFICULTIES } from "./difficulties";
+import { FilterMenu } from "./FilterMenu";
 import { SORTS, toSortParams } from "./sorts";
-import { TIMEFRAMES } from "./timeframes";
+import { TimeTabs } from "./TimeTabs";
+import { TopicMenu } from "./TopicMenu";
 
-const ANY = "any";
-const DIFFICULTIES = [
-	{ value: "1", label: "Easy" },
-	{ value: "2", label: "Medium" },
-	{ value: "3", label: "Hard" },
-];
-const STATUSES = [
-	{ value: "solved", label: "Solved" },
-	{ value: "unsolved", label: "Not solved" },
-];
-const NOTE_OPTIONS = [
-	{ value: "true", label: "With notes" },
-	{ value: "false", label: "Without notes" },
+const FILTER_GROUPS = [
+	{
+		name: "difficulty",
+		label: "Difficulty",
+		options: DIFFICULTIES.map(({ value, name }) => ({ value, label: name })),
+	},
+	{
+		name: "status",
+		label: "Status",
+		options: [
+			{ value: "solved", label: "Solved" },
+			{ value: "unsolved", label: "Not solved" },
+		],
+	},
+	{
+		name: "hasNote",
+		label: "Notes",
+		options: [
+			{ value: "true", label: "With notes" },
+			{ value: "false", label: "Without notes" },
+		],
+	},
 ];
 const SEARCH_EXAMPLES = ["two sum", "146", "binary tree"];
-const pillClass =
-	"h-10 w-full cursor-pointer rounded-full border border-neutral-800 bg-neutral-900 px-4 text-sm font-normal text-neutral-200 transition-colors hover:border-neutral-600 hover:bg-neutral-900 hover:text-neutral-200 has-[>svg]:px-4 data-[size=default]:h-10 md:w-auto dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-900";
+const BUTTON_STYLE =
+	"h-10 cursor-pointer rounded-lg border-neutral-800 bg-transparent px-3 font-normal text-neutral-200 hover:bg-neutral-900 hover:text-neutral-100 has-[>svg]:px-3 dark:border-neutral-800 dark:bg-transparent dark:hover:bg-neutral-900";
+const LINK_STYLE =
+	"h-7 cursor-pointer px-1 font-normal text-neutral-400 hover:text-neutral-100 hover:no-underline";
 
-const FilterSelect = ({ label, value, options, onChange, className }) => (
+const SortSelect = ({ value, onChange }) => (
 	<Select value={value} onValueChange={onChange}>
-		<SelectTrigger aria-label={label} className={cn(pillClass, className)}>
+		<SelectTrigger
+			aria-label="Sort by"
+			className={cn(BUTTON_STYLE, "min-w-0 flex-1 data-[size=default]:h-10 md:hidden")}
+		>
 			<SelectValue />
 		</SelectTrigger>
 		<SelectContent className="border-neutral-800 bg-neutral-950 text-neutral-200">
-			{options.map((option) => (
+			{SORTS.map((sort) => (
 				<SelectItem
-					key={option.value}
-					value={option.value}
+					key={sort.value}
+					value={sort.value}
 					className="cursor-pointer focus:bg-neutral-800 focus:text-white"
 				>
-					{option.label}
+					{sort.label}
 				</SelectItem>
 			))}
 		</SelectContent>
 	</Select>
 );
 
-const TopicSelect = ({ topics, selected, onToggle }) => {
-	const listRef = useRef(null);
-
-	return (
-		<Popover>
-			<PopoverTrigger asChild>
-				<Button variant="outline" className={cn(pillClass, "justify-between")}>
-					Topics{selected.length > 0 && ` (${selected.length})`}
-					<ChevronDown className="size-4 opacity-50" />
-				</Button>
-			</PopoverTrigger>
-			<PopoverContent
-				align="start"
-				className="w-64 border-neutral-800 bg-neutral-950 p-0 text-neutral-200"
-			>
-				<Command className="bg-transparent text-neutral-200 [&_[data-slot=command-input-wrapper]]:border-neutral-800">
-					<CommandInput
-						placeholder="Search topics"
-						onValueChange={() =>
-							requestAnimationFrame(() => listRef.current?.scrollTo(0, 0))
-						}
-						className="text-base md:text-sm"
-					/>
-					<CommandList ref={listRef} className="max-h-60">
-						<CommandEmpty>No topics found.</CommandEmpty>
-						<CommandGroup className="text-neutral-200">
-							{topics.map((topic) => (
-								<CommandItem
-									key={topic}
-									value={topic}
-									onSelect={() => onToggle(topic)}
-									className="cursor-pointer gap-2.5 data-[selected=true]:bg-neutral-800 data-[selected=true]:text-neutral-100"
-								>
-									<Checkbox
-										checked={selected.includes(topic)}
-										tabIndex={-1}
-										className="pointer-events-none border-neutral-600"
-									/>
-									{topic}
-								</CommandItem>
-							))}
-						</CommandGroup>
-					</CommandList>
-				</Command>
-			</PopoverContent>
-		</Popover>
-	);
-};
+const FilterChip = ({ label, onRemove }) => (
+	<Button
+		variant="outline"
+		onClick={onRemove}
+		aria-label={`Remove ${label}`}
+		className="h-7 cursor-pointer gap-1.5 rounded-md border-neutral-800 bg-neutral-900 px-2.5 font-normal text-neutral-200 hover:bg-neutral-800 hover:text-neutral-100 has-[>svg]:px-2.5 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+	>
+		{label} <X className="size-3.5 text-neutral-500" />
+	</Button>
+);
 
 export const SheetFilters = ({
 	search,
@@ -116,11 +85,11 @@ export const SheetFilters = ({
 	onChange,
 	onClear,
 	topics,
+	total,
+	showTopics,
+	onToggleTopics,
 }) => {
-	const { timeframe, difficulty, status, hasNote, sort, selectedTopics } =
-		filters;
-	const setOrClear = (name) => (value) =>
-		onChange({ [name]: value === ANY ? "" : value });
+	const { timeframe, sort, selectedTopics } = filters;
 	const toggleTopic = (topic) =>
 		onChange({
 			topics: (selectedTopics.includes(topic)
@@ -128,86 +97,78 @@ export const SheetFilters = ({
 				: [...selectedTopics, topic]
 			).join(","),
 		});
-	const filtered =
-		search ||
-		timeframe ||
-		difficulty ||
-		status ||
-		hasNote ||
-		selectedTopics.length > 0;
+
+	const chips = [
+		...FILTER_GROUPS.filter(({ name }) => filters[name]).map(
+			({ name, options }) => ({
+				label: options.find(({ value }) => value === filters[name]).label,
+				onRemove: () => onChange({ [name]: "" }),
+			})
+		),
+		...selectedTopics.map((topic) => ({
+			label: topic,
+			onRemove: () => toggleTopic(topic),
+		})),
+	];
 
 	return (
-		<div className="mt-8">
-			<div className="flex flex-col gap-3 lg:flex-row">
-				<div className="flex lg:flex-1">
-					<SearchBar
-						value={search}
-						onChange={onSearch}
-						label="Search questions"
-						examples={SEARCH_EXAMPLES}
+		<div>
+			<TimeTabs
+				value={timeframe}
+				onChange={(value) => onChange({ timeframe: value })}
+			/>
+			<div className="mt-4 flex flex-col gap-2 md:flex-row">
+				<SearchBar
+					value={search}
+					onChange={onSearch}
+					label="Search questions"
+					examples={SEARCH_EXAMPLES}
+					className="rounded-lg bg-transparent"
+				/>
+				<div className="flex gap-2">
+					<FilterMenu
+						groups={FILTER_GROUPS}
+						values={filters}
+						onChange={onChange}
+						className={BUTTON_STYLE}
 					/>
-				</div>
-				<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:flex md:flex-wrap lg:flex-nowrap">
-					<FilterSelect
-						label="Last asked"
-						value={timeframe || ANY}
-						options={[{ value: ANY, label: "Any time" }, ...TIMEFRAMES]}
-						onChange={setOrClear("timeframe")}
-					/>
-					<FilterSelect
-						label="Difficulty"
-						value={difficulty || ANY}
-						options={[{ value: ANY, label: "Any difficulty" }, ...DIFFICULTIES]}
-						onChange={setOrClear("difficulty")}
-					/>
-					<TopicSelect
+					<TopicMenu
 						topics={topics}
 						selected={selectedTopics}
 						onToggle={toggleTopic}
+						className={BUTTON_STYLE}
 					/>
-					<FilterSelect
-						label="Status"
-						value={status || ANY}
-						options={[{ value: ANY, label: "All questions" }, ...STATUSES]}
-						onChange={setOrClear("status")}
-					/>
-					<FilterSelect
-						label="Notes"
-						value={hasNote || ANY}
-						options={[{ value: ANY, label: "Any notes" }, ...NOTE_OPTIONS]}
-						onChange={setOrClear("hasNote")}
-					/>
-					<FilterSelect
-						label="Sort by"
+					<SortSelect
 						value={sort}
-						options={SORTS}
 						onChange={(value) => onChange(toSortParams(value))}
-						className="md:hidden"
 					/>
 				</div>
 			</div>
-			{filtered && (
-				<div className="mt-3 flex flex-wrap items-center gap-2">
-					{selectedTopics.map((topic) => (
-						<Button
-							key={topic}
-							variant="outline"
-							onClick={() => toggleTopic(topic)}
-							aria-label={`Remove ${topic}`}
-							className="h-auto cursor-pointer gap-1.5 rounded-full border-neutral-700 bg-transparent py-1 font-normal text-neutral-200 hover:border-neutral-500 hover:bg-transparent dark:border-neutral-700 dark:bg-transparent dark:hover:bg-transparent"
-						>
-							{topic} <X className="size-3.5 text-neutral-500" />
-						</Button>
-					))}
-					<Button
-						variant="link"
-						onClick={onClear}
-						className="h-auto cursor-pointer px-2 py-1 font-normal text-yellow-500"
-					>
-						Clear filters
+			<div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-400">
+				{total === undefined ? (
+					<Skeleton className="h-5 w-24 bg-neutral-800" />
+				) : (
+					<p className="mr-1">
+						{total.toLocaleString("en-IN")}{" "}
+						{total === 1 ? "question" : "questions"}
+					</p>
+				)}
+				{chips.map((chip) => (
+					<FilterChip key={chip.label} {...chip} />
+				))}
+				{chips.length > 0 && (
+					<Button variant="link" onClick={onClear} className={LINK_STYLE}>
+						Clear
 					</Button>
-				</div>
-			)}
+				)}
+				<Button
+					variant="link"
+					onClick={onToggleTopics}
+					className={cn(LINK_STYLE, "ml-auto")}
+				>
+					{showTopics ? "Hide topics" : "Show topics"}
+				</Button>
+			</div>
 		</div>
 	);
 };

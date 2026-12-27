@@ -56,11 +56,10 @@ export const SearchSheet = () => {
 	return (
 		<div className="mx-auto min-h-svh w-full max-w-6xl px-5 pt-28 md:pt-36">
 			<div className="text-center">
-				<h1 className="text-[min(2.5rem,10vw)] leading-[1.1] font-bold tracking-tight text-neutral-100 md:text-5xl md:leading-none">
-					Where do <br className="md:hidden" />
-					you want to work?
+				<h1 className="text-3xl font-bold text-neutral-100 md:text-5xl">
+					Where do you want to work?
 				</h1>
-				<p className="mt-4 hidden text-neutral-400 md:block">
+				<p className="mt-3 hidden text-lg text-neutral-400 md:block">
 					Check the questions they ask before your interview.
 				</p>
 				<div className="mx-auto mt-8 max-w-xl text-left">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import chaptersBySubject from "virtual:chapters";
+import { PageBreadcrumb } from "../../components/PageBreadcrumb";
 import { SearchBar } from "../../components/SearchBar";
 import { HoverEffect } from "../../components/ui/card-hover-effect";
 import { SUBJECTS, getFolder } from "../../content/subjects";
@@ -12,6 +13,8 @@ import { LanguageSelect } from "./components/LanguageSelect";
 import { loadTopics, searchChapters } from "./searchChapters";
 import { useLanguage } from "./useLanguage";
 import { useProgress } from "./useProgress";
+
+const BREADCRUMB_LINKS = [{ label: "Learn", to: "/learn" }];
 
 export default function SubjectPage() {
 	const { subjectSlug } = useParams();
@@ -51,12 +54,11 @@ function Subject({ subject }) {
 	return (
 		<div className="min-h-svh max-w-6xl mx-auto px-5 pt-28 md:pt-36 pb-20 text-neutral-300">
 			<header className="mb-8 md:w-fit">
-				<Link
-					to="/learn"
-					className="mb-4 inline-flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-neutral-100"
-				>
-					<ArrowLeft className="size-4" /> Learn
-				</Link>
+				<PageBreadcrumb
+					links={BREADCRUMB_LINKS}
+					page={subject.title}
+					className="mb-4"
+				/>
 				<h1 className="text-3xl font-bold text-neutral-100 md:text-5xl">
 					{subject.title} Notes
 				</h1>

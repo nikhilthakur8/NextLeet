@@ -11,12 +11,12 @@ import {
 import { saveQuestionProgress } from "../../api/questionProgress";
 import { NotFound } from "../../Pages/NotFound";
 import { cn } from "../../service/utils";
-import { Button } from "../ui/button";
-import { Skeleton } from "../ui/skeleton";
 import { Table, TableBody } from "../ui/table";
 import { TooltipProvider } from "../ui/tooltip";
+import { DIFFICULTIES } from "./difficulties";
 import { NoteDialog } from "./NoteDialog";
 import { PagedListStatus } from "./PagedListStatus";
+import { ProgressCard } from "./ProgressCard";
 import { Question } from "./Question";
 import { QuestionSkeletons } from "./QuestionSkeletons";
 import { SheetFilters } from "./SheetFilters";
@@ -27,7 +27,9 @@ import { TIMEFRAMES } from "./timeframes";
 import { usePagedList } from "./usePagedList";
 import { useProgressSync } from "./useProgressSync";
 
-const DIFFICULTY = { 1: "Easy", 2: "Medium", 3: "Hard" };
+const DIFFICULTY = Object.fromEntries(
+	DIFFICULTIES.map(({ value, name }) => [value, name])
+);
 const STATUSES = ["solved", "unsolved"];
 const NOTE_FILTERS = ["true", "false"];
 const SEARCH_DELAY = 300;
@@ -66,6 +68,14 @@ const toQuery = (
 		...toSortParams(sort),
 	};
 };
+
+const countSolved = (progress, difficulty, change) => ({
+	...progress,
+	solved: progress.solved + change,
+	difficulties: progress.difficulties.map((item) =>
+		item.name === difficulty ? { ...item, solved: item.solved + change } : item
+	),
+});
 
 const CompanySheet = ({ companySlug, synced }) => {
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -131,21 +141,24 @@ const CompanySheet = ({ companySlug, synced }) => {
 		setSearchParams({}, { replace: true });
 	};
 
-	const toggleSolved = useCallback(async (titleSlug, isSolved) => {
-		const apply = (value) => {
-			setSolvedChanges((prev) => ({ ...prev, [titleSlug]: value }));
-			setProgress(
-				(prev) => prev && { ...prev, solved: prev.solved + (value ? 1 : -1) }
-			);
-		};
-		apply(isSolved);
-		try {
-			await saveQuestionProgress([{ titleSlug, isSolved }]);
-		} catch {
-			apply(!isSolved);
-			toast.error("Couldn't save your progress. Please try again.");
-		}
-	}, []);
+	const toggleSolved = useCallback(
+		async ({ titleSlug, difficulty }, isSolved) => {
+			const apply = (value) => {
+				setSolvedChanges((prev) => ({ ...prev, [titleSlug]: value }));
+				setProgress(
+					(prev) => prev && countSolved(prev, difficulty, value ? 1 : -1)
+				);
+			};
+			apply(isSolved);
+			try {
+				await saveQuestionProgress([{ titleSlug, isSolved }]);
+			} catch {
+				apply(!isSolved);
+				toast.error("Couldn't save your progress. Please try again.");
+			}
+		},
+		[]
+	);
 
 	const markNote = (titleSlug, hasNote) =>
 		setNoteChanges((prev) => ({ ...prev, [titleSlug]: hasNote }));
@@ -159,69 +172,61 @@ const CompanySheet = ({ companySlug, synced }) => {
 		);
 
 	return (
-		<div className="mx-auto min-h-svh w-full max-w-6xl px-5 pt-28 md:pt-32">
-			<SheetHeader company={company} progress={progress} />
-			<SheetFilters
-				search={search}
-				onSearch={setSearch}
-				filters={filters}
-				onChange={changeFilters}
-				onClear={clearFilters}
-				topics={topics}
-			/>
-
-			<div className="mt-6 flex items-center justify-between text-sm text-neutral-400">
-				{list.total === undefined ? (
-					<Skeleton className="h-4 w-24 bg-neutral-800" />
-				) : (
-					<p>
-						{list.total.toLocaleString("en-IN")}{" "}
-						{list.total === 1 ? "question" : "questions"}
-					</p>
-				)}
-				<Button
-					variant="link"
-					onClick={() => setShowTopics((prev) => !prev)}
-					className="h-auto cursor-pointer p-0 font-normal text-neutral-400 hover:text-neutral-100 hover:no-underline"
-				>
-					{showTopics ? "Hide topics" : "Show topics"}
-				</Button>
-			</div>
-			{(list.items.length > 0 || list.loadingRows) && (
-				<div
-					className={cn(
-						"mt-3 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 transition-opacity",
-						list.refreshing && "opacity-50"
+		<div className="mx-auto min-h-svh w-full max-w-7xl px-5 pt-28 pb-10 [--sticky-top:5.5rem]">
+			<div className="fixed inset-x-0 top-0 z-20 h-(--sticky-top) bg-black" />
+			<SheetHeader company={company} />
+			<div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8">
+				<aside className="lg:order-last">
+					<div className="lg:sticky lg:top-(--sticky-top)">
+						<ProgressCard progress={progress} />
+					</div>
+				</aside>
+				<div>
+					<SheetFilters
+						search={search}
+						onSearch={setSearch}
+						filters={filters}
+						onChange={changeFilters}
+						onClear={clearFilters}
+						topics={topics}
+						total={list.total}
+						showTopics={showTopics}
+						onToggleTopics={() => setShowTopics((prev) => !prev)}
+					/>
+					{(list.items.length > 0 || list.loadingRows) && (
+						<div
+							className={cn(
+								"mt-2 transition-opacity",
+								list.refreshing && "opacity-50"
+							)}
+						>
+							<TooltipProvider delayDuration={100}>
+								<Table>
+									<SheetTableHeader sort={filters.sort} onSort={changeFilters} />
+									<TableBody>
+										{list.items.map((question) => (
+											<Question
+												key={question.questionId.titleSlug}
+												question={question}
+												isSolved={isSolved(question)}
+												hasNote={hasNote(question)}
+												showTopics={showTopics}
+												onToggleSolved={toggleSolved}
+												onOpenNote={setOpenQuestion}
+											/>
+										))}
+										{list.loadingRows && <QuestionSkeletons />}
+									</TableBody>
+								</Table>
+							</TooltipProvider>
+						</div>
 					)}
-				>
-					<TooltipProvider delayDuration={100}>
-						<Table>
-							<SheetTableHeader sort={filters.sort} onSort={changeFilters} />
-							<TableBody>
-								{list.items.map((question) => {
-									const { titleSlug } = question.questionId;
-									return (
-										<Question
-											key={titleSlug}
-											question={question}
-											isSolved={isSolved(question)}
-											hasNote={hasNote(question)}
-											showTopics={showTopics}
-											onToggleSolved={toggleSolved}
-											onOpenNote={setOpenQuestion}
-										/>
-									);
-								})}
-								{list.loadingRows && <QuestionSkeletons />}
-							</TableBody>
-						</Table>
-					</TooltipProvider>
+					<PagedListStatus
+						list={{ ...list, loadMore }}
+						emptyText="No questions match these filters."
+					/>
 				</div>
-			)}
-			<PagedListStatus
-				list={{ ...list, loadMore }}
-				emptyText="No questions match these filters."
-			/>
+			</div>
 
 			{openQuestion && (
 				<NoteDialog

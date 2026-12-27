@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, X } from "lucide-react";
+import { cn } from "../service/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/text-input";
 
 const ROTATE_DELAY = 3000;
 
-export function SearchBar({ value, onChange, label, examples }) {
+export function SearchBar({ value, onChange, label, examples, className }) {
 	const placeholders = [
 		label,
 		...examples.map((example) => `Try “${example}”`),
@@ -30,7 +31,12 @@ export function SearchBar({ value, onChange, label, examples }) {
 	};
 
 	return (
-		<div className="relative h-10 w-full shrink-0 rounded-full md:w-auto md:flex-1 md:shrink border border-neutral-800 bg-neutral-900 transition-colors focus-within:border-neutral-600">
+		<div
+			className={cn(
+				"relative h-10 w-full shrink-0 rounded-full border border-neutral-800 bg-neutral-900 transition-colors focus-within:border-neutral-600 md:w-auto md:flex-1 md:shrink",
+				className
+			)}
+		>
 			<Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-neutral-500" />
 			<Input
 				ref={inputRef}

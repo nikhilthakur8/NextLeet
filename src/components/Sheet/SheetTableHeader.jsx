@@ -25,7 +25,7 @@ const SortableHead = ({ label, name, firstOrder, sort, onSort, className }) => {
 				onClick={() => onSort({ sortBy: name, order: nextOrder })}
 				aria-label={`Sort by ${label}`}
 				className={cn(
-					"h-auto cursor-pointer gap-1 p-0 text-xs font-normal text-neutral-400 hover:bg-transparent hover:text-neutral-100 dark:hover:bg-transparent",
+					"h-auto cursor-pointer gap-1 p-0 text-sm font-normal text-neutral-400 hover:bg-transparent hover:text-neutral-100 dark:hover:bg-transparent",
 					active && "text-neutral-100"
 				)}
 			>
@@ -54,31 +54,34 @@ export const SheetTableHeader = ({ sort, onSort }) => {
 
 	return (
 		<TableHeader className="hidden md:table-header-group">
-			<TableRow className="border-neutral-800 hover:bg-transparent">
-				<TableHead className="pl-5">
+			<TableRow className="border-0 hover:bg-transparent">
+				<TableHead className="pl-4">
 					<span className="sr-only">Solved</span>
 				</TableHead>
-				<SortableHead label="No." name="questionId" firstOrder="asc" {...sorting} />
-				<TableHead className="w-full text-xs font-normal text-neutral-400">
-					Question
-				</TableHead>
+				<SortableHead
+					label="Question"
+					name="questionId"
+					firstOrder="asc"
+					className="w-full"
+					{...sorting}
+				/>
 				<SortableHead
 					label="Last asked"
 					name="lastAsked"
 					firstOrder="desc"
-					className="hidden lg:table-cell"
+					className="hidden xl:table-cell"
 					{...sorting}
 				/>
 				<SortableHead label="Acceptance" name="acceptance" firstOrder="desc" {...sorting} />
 				<SortableHead label="Difficulty" name="difficulty" firstOrder="asc" {...sorting} />
-				<TableHead className="text-center text-xs font-normal text-neutral-400">
+				<TableHead className="text-center text-sm font-normal text-neutral-400">
 					Notes
 				</TableHead>
 				<SortableHead
 					label="How often"
 					name="frequency"
 					firstOrder="desc"
-					className="pr-5 text-right"
+					className="pr-4 text-right"
 					{...sorting}
 				/>
 			</TableRow>

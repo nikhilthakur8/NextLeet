@@ -11,6 +11,7 @@ import {
 import chaptersBySubject from "virtual:chapters";
 import { SUBJECTS, getFolder } from "../../content/subjects";
 import { Loading } from "../../components/Loading";
+import { PageBreadcrumb } from "../../components/PageBreadcrumb";
 import { NotFound } from "../NotFound";
 import {
 	Sheet,
@@ -157,6 +158,14 @@ function Reader({ subject, chapters, chapter, progress, updateChapter }) {
 
 				<main className="mx-auto w-full max-w-[720px]">
 					<header className="mb-8 border-b border-neutral-800 pb-6">
+						<PageBreadcrumb
+							links={[
+								{ label: "Learn", to: "/learn" },
+								{ label: subject.title, to: `/learn/${subject.slug}` },
+							]}
+							page={chapter.title}
+							className="mb-4"
+						/>
 						<h1 className="mb-3 text-[1.75rem] leading-tight font-bold text-neutral-100 md:text-4xl">
 							{chapter.title}
 						</h1>

@@ -26,7 +26,7 @@ export const CompanyGrid = ({
 					>
 						<CompanyLogo website={website} className="relative size-11 rounded-lg" />
 						<span className="relative min-w-0">
-							<span className="block truncate font-semibold text-neutral-100">
+							<span className="block truncate text-lg leading-6 font-semibold text-neutral-100">
 								{name}
 							</span>
 							<span className="text-sm text-neutral-400">
