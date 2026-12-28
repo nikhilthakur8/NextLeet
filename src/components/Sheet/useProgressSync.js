@@ -1,46 +1,12 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { saveQuestionProgress } from "../../api/questionProgress";
 import {
 	getAllDoneQuestions,
 	removeDoneQuestions,
 } from "../../IndexedStorage/config";
 import { getOldNotes, removeOldNotes } from "../../IndexedStorage/oldNotes";
 import { isNoteTooLong, textToNote } from "./notes";
-
-const MAX_BATCH_SIZE = 500;
-const MAX_BATCH_LENGTH = 30000;
-
-const toBatches = (questions) => {
-	const batches = [];
-	let length = 0;
-	questions.forEach((question) => {
-		const batch = batches.at(-1);
-		const added = JSON.stringify(question).length;
-		if (
-			batch &&
-			batch.length < MAX_BATCH_SIZE &&
-			length + added <= MAX_BATCH_LENGTH
-		) {
-			batch.push(question);
-			length += added;
-		} else {
-			batches.push([question]);
-			length = added;
-		}
-	});
-	return batches;
-};
-
-const moveToAccount = async (questions, removeFromBrowser) => {
-	let count = 0;
-	for (const batch of toBatches(questions)) {
-		const saved = await saveQuestionProgress(batch);
-		await removeFromBrowser(saved);
-		count += saved.length;
-	}
-	return count;
-};
+import { saveInBatches } from "./saveInBatches";
 
 const moveOldProgress = async () => {
 	const solved = await getAllDoneQuestions();
@@ -48,11 +14,11 @@ const moveOldProgress = async () => {
 		.map(([titleSlug, text]) => ({ titleSlug, note: textToNote(text) }))
 		.filter(({ note }) => !isNoteTooLong(note));
 
-	const solvedCount = await moveToAccount(
+	const solvedCount = await saveInBatches(
 		solved.map((titleSlug) => ({ titleSlug, isSolved: true })),
 		removeDoneQuestions
 	);
-	const noteCount = await moveToAccount(notes, removeOldNotes);
+	const noteCount = await saveInBatches(notes, removeOldNotes);
 	return solvedCount + noteCount;
 };
 

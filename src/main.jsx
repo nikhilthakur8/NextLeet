@@ -48,6 +48,7 @@ const Insights = lazy(() => import("./Pages/Insights/Insights.jsx"));
 const QuestionInsights = lazy(() =>
 	import("./Pages/Insights/QuestionInsights.jsx")
 );
+const LeetCodeSync = lazy(() => import("./Pages/Docs/LeetCodeSync.jsx"));
 const Buddy = lazy(() => import("./Pages/Buddy/Buddy.jsx"));
 const RegisterBuddy = lazy(() => import("./Pages/Buddy/RegisterBuddy.jsx"));
 
@@ -83,6 +84,7 @@ const router = createBrowserRouter(
 					/>
 				</Route>
 				<Route path="/shortcuts" element={<Shortcuts />} />
+				<Route path="/docs/leetcode-sync" element={<LeetCodeSync />} />
 				<Route
 					path="/hacks"
 					element={<Navigate to="/shortcuts" replace />}

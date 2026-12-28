@@ -14,6 +14,7 @@ import { cn } from "../../service/utils";
 import { Table, TableBody } from "../ui/table";
 import { TooltipProvider } from "../ui/tooltip";
 import { DIFFICULTIES } from "./difficulties";
+import { ImportLink } from "./ImportLink";
 import { NoteDialog } from "./NoteDialog";
 import { PagedListStatus } from "./PagedListStatus";
 import { ProgressCard } from "./ProgressCard";
@@ -179,6 +180,7 @@ const CompanySheet = ({ companySlug, synced }) => {
 				<aside className="lg:order-last">
 					<div className="lg:sticky lg:top-(--sticky-top)">
 						<ProgressCard progress={progress} />
+						<ImportLink />
 					</div>
 				</aside>
 				<div>
