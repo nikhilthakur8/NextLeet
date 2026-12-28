@@ -27,7 +27,6 @@ import { UserLayout } from "./Layouts/UserLayout.jsx";
 import { Toaster } from "./components/ui/sonner.jsx";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { UserContextProvider } from "./context/UserContextProvider.jsx";
-import { Profile } from "./Pages/Profile.jsx";
 import { TermsOfService } from "./Pages/TermsOfService.jsx";
 import { QuestionRedirect } from "./Pages/QuestionRedirect.jsx";
 import { Analytics } from "@vercel/analytics/react";
@@ -49,6 +48,7 @@ const QuestionInsights = lazy(() =>
 	import("./Pages/Insights/QuestionInsights.jsx")
 );
 const LeetCodeSync = lazy(() => import("./Pages/Docs/LeetCodeSync.jsx"));
+const Profile = lazy(() => import("./Pages/Profile/Profile.jsx"));
 const Buddy = lazy(() => import("./Pages/Buddy/Buddy.jsx"));
 const RegisterBuddy = lazy(() => import("./Pages/Buddy/RegisterBuddy.jsx"));
 

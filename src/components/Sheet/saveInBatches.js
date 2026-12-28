@@ -27,7 +27,7 @@ const toBatches = (questions) => {
 export const saveInBatches = async (questions, onSaved) => {
 	let count = 0;
 	for (const batch of toBatches(questions)) {
-		const saved = await saveQuestionProgress(batch);
+		const saved = await saveQuestionProgress(batch, true);
 		await onSaved?.(saved);
 		count += saved.length;
 	}
