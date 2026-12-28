@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { NavBarNew } from "../components/NavBar/NavBar";
-import { FloatingButtons } from "../components/FloatingButtons/FloatingButtons";
+import { Feedback } from "../components/Feedback/Feedback";
 import { Footer } from "../components/Footer/Footer";
 import { useUserContext } from "../context/context";
 import axios from "axios";
@@ -38,7 +38,7 @@ export const MainLayout = () => {
 		<div className="bg-black">
 			<NavBarNew />
 			<Outlet />
-			<FloatingButtons />
+			<Feedback />
 			<Footer />
 		</div>
 	);
