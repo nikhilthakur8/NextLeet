@@ -14,9 +14,7 @@ import { lazy } from "react";
 // lazy loading components
 const Sheet = lazy(() => import("./components/Sheet/Sheet.jsx"));
 import { SearchSheet } from "./components/Sheet/SearchSheet.jsx";
-import { QuestionTag } from "./components/QuestionTag/QuestionTag.jsx";
 import { PrivacyPolicy } from "./Pages/Policy.jsx";
-import { DirectQuestionTag } from "./components/QuestionTag/DirectQuestionTag.jsx";
 import { POTD } from "./components/POTD/POTD.jsx";
 import { Login } from "./Pages/Auth/Login.jsx";
 import { Register } from "./Pages/Auth/Register.jsx";
@@ -46,6 +44,10 @@ const FeatureRequest = lazy(() =>
 	import("./Pages/FeatureRequest/FeatureRequest.jsx")
 );
 const CodeAnalyzer = lazy(() => import("./Pages/CodeAnalyzer.jsx"));
+const Insights = lazy(() => import("./Pages/Insights/Insights.jsx"));
+const QuestionInsights = lazy(() =>
+	import("./Pages/Insights/QuestionInsights.jsx")
+);
 const Buddy = lazy(() => import("./Pages/Buddy/Buddy.jsx"));
 const RegisterBuddy = lazy(() => import("./Pages/Buddy/RegisterBuddy.jsx"));
 
@@ -66,7 +68,7 @@ const router = createBrowserRouter(
 				<Route element={<ProtectedLayout />}>
 					<Route path="/analyze" element={<CodeAnalyzer />} />
 					<Route path="/sheet/:companyName" element={<Sheet />} />
-					<Route path="/insights" element={<QuestionTag />} />
+					<Route path="/insights" element={<Insights />} />
 					<Route
 						path="/search/company-tags"
 						element={<Navigate to="/insights" replace />}
@@ -77,7 +79,7 @@ const router = createBrowserRouter(
 					/>
 					<Route
 						path="/problems/:titleSlug/*"
-						element={<DirectQuestionTag />}
+						element={<QuestionInsights />}
 					/>
 				</Route>
 				<Route path="/shortcuts" element={<Shortcuts />} />

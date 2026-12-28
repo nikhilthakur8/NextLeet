@@ -1,11 +1,12 @@
 import { Skeleton } from "../ui/skeleton";
 import { TableCell, TableRow } from "../ui/table";
+import { STRIPED_ROW_STYLE } from "./rowStyle";
 
 const ROW_COUNT = 12;
 
 export const QuestionSkeletons = () =>
 	Array.from({ length: ROW_COUNT }, (_, index) => (
-		<TableRow key={index} className="border-0 hover:bg-transparent [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg odd:[&>td]:bg-neutral-900">
+		<TableRow key={index} className={STRIPED_ROW_STYLE}>
 			<TableCell className="py-2.5 pl-3 md:pr-3 md:pl-4">
 				<Skeleton className="size-5 rounded-full bg-neutral-800" />
 			</TableCell>
