@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { BuddySection } from "./BuddySection";
 import { CompanyRow } from "./CompanyRow";
 import { Features } from "./Features";
 import { Hero } from "./Hero";
@@ -15,6 +16,7 @@ export const Home = () => {
 			<Hero />
 			<CompanyRow />
 			<Features />
+			<BuddySection />
 			<PricingSection />
 		</div>
 	);

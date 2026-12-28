@@ -43,6 +43,10 @@ export function NavBarNew() {
 			name: "Insights",
 			link: "/insights",
 		},
+		{
+			name: "Find a buddy",
+			link: "/find-buddy",
+		},
 	];
 	const mobileLoginItems = [
 		{
@@ -71,6 +75,10 @@ export function NavBarNew() {
 		{
 			name: "Insights",
 			link: "/insights",
+		},
+		{
+			name: "Find a buddy",
+			link: "/find-buddy",
 		},
 	];
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

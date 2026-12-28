@@ -15,6 +15,7 @@ const COLUMNS = [
 			{ label: "Question insights", to: "/insights" },
 			{ label: "Learn CS concepts", to: "/learn" },
 			{ label: "Code Analyzer", to: "/analyze" },
+			{ label: "Find a buddy", to: "/find-buddy" },
 			{ label: "Premium questions", href: "https://code.nextleet.com" },
 		],
 	},

@@ -13,6 +13,7 @@ import { NotFound } from "../../Pages/NotFound";
 import { cn } from "../../service/utils";
 import { Table, TableBody } from "../ui/table";
 import { TooltipProvider } from "../ui/tooltip";
+import { BuddyLink } from "./BuddyLink";
 import { DIFFICULTIES } from "./difficulties";
 import { ImportLink } from "./ImportLink";
 import { NoteDialog } from "./NoteDialog";
@@ -181,6 +182,7 @@ const CompanySheet = ({ companySlug, synced }) => {
 					<div className="lg:sticky lg:top-(--sticky-top)">
 						<ProgressCard progress={progress} />
 						<ImportLink />
+						<BuddyLink company={company} />
 					</div>
 				</aside>
 				<div>
