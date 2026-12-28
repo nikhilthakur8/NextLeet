@@ -1,18 +1,24 @@
-const EXTENSION_ID = "ednaheffcjabdliemenagbcdhjggmlai";
+const EXTENSION_IDS = [
+	"efnlcfoemeonbhglejgmlmaompgelenb",
+	"ednaheffcjabdliemenagbcdhjggmlai",
+];
+const NOT_INSTALLED = { error: "not-installed" };
 
-export const readSolvedQuestions = () =>
+const askExtension = (runtime, id) =>
 	new Promise((resolve) => {
-		const runtime = window.chrome?.runtime;
-		if (!runtime?.sendMessage) {
-			resolve({ error: "not-installed" });
-			return;
-		}
-		runtime.sendMessage(
-			EXTENSION_ID,
-			{ type: "get-solved-questions" },
-			(response) => {
-				const isMissing = runtime.lastError || !response;
-				resolve(isMissing ? { error: "not-installed" } : response);
-			}
-		);
+		runtime.sendMessage(id, { type: "get-solved-questions" }, (response) => {
+			const isMissing = runtime.lastError || !response;
+			resolve(isMissing ? NOT_INSTALLED : response);
+		});
 	});
+
+export const readSolvedQuestions = async () => {
+	const runtime = window.chrome?.runtime;
+	if (!runtime?.sendMessage) return NOT_INSTALLED;
+
+	for (const id of EXTENSION_IDS) {
+		const response = await askExtension(runtime, id);
+		if (response.error !== NOT_INSTALLED.error) return response;
+	}
+	return NOT_INSTALLED;
+};

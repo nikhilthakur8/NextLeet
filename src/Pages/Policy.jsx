@@ -11,7 +11,7 @@ export const PrivacyPolicy = () => {
 				<p className="text-center text-sm text-gray-400 mb-10">
 					Effective Date:{" "}
 					<span className="font-semibold text-white">
-						1st June 2025
+						28th December 2026
 					</span>
 				</p>
 
@@ -62,7 +62,22 @@ export const PrivacyPolicy = () => {
 				</ul>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					3. Sharing of Information
+					3. NextLeet Sync Extension
+				</h2>
+				<p className="mb-4 text-gray-300">
+					NextLeet Sync is an optional browser extension. When you
+					click "Import from LeetCode" on NextLeet, it reads your
+					LeetCode username, your solved questions and the date of
+					your last submission for each one. If you confirm the
+					import, we save the solved questions and their dates to your
+					NextLeet account to show your progress. The extension does
+					not read your password, does not store anything itself and
+					does not read any other site. We do not sell this data or
+					use it for advertising.
+				</p>
+
+				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
+					4. Sharing of Information
 				</h2>
 				<p className="mb-4 text-gray-300">
 					We do not sell your data. We may share minimal information
@@ -71,7 +86,7 @@ export const PrivacyPolicy = () => {
 				</p>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					4. Cookies and Tracking
+					5. Cookies and Tracking
 				</h2>
 				<p className="mb-4 text-gray-300">
 					We may use cookies or similar tracking tools to enhance user
@@ -79,7 +94,7 @@ export const PrivacyPolicy = () => {
 				</p>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					5. Data Security
+					6. Data Security
 				</h2>
 				<p className="mb-4 text-gray-300">
 					We implement standard security measures to protect your
@@ -88,7 +103,7 @@ export const PrivacyPolicy = () => {
 				</p>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					6. Your Choices
+					7. Your Choices
 				</h2>
 				<p className="mb-4 text-gray-300">
 					You can update your account details or delete your account
@@ -96,7 +111,7 @@ export const PrivacyPolicy = () => {
 				</p>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					7. Changes to This Policy
+					8. Changes to This Policy
 				</h2>
 				<p className="mb-4 text-gray-300">
 					We may update this Privacy Policy occasionally. Changes will
@@ -104,7 +119,7 @@ export const PrivacyPolicy = () => {
 				</p>
 
 				<h2 className="text-2xl font-semibold mt-10 mb-4 text-white">
-					8. Contact Us
+					9. Contact Us
 				</h2>
 				<p className="text-gray-300">
 					If you have any questions, reach out to us at:{" "}
