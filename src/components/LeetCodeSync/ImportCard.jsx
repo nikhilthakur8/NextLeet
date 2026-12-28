@@ -42,7 +42,11 @@ export const ImportCard = () => {
 		try {
 			setImportedCount(
 				await saveInBatches(
-					found.solved.map((titleSlug) => ({ titleSlug, isSolved: true }))
+					found.solved.map((titleSlug) => ({
+						titleSlug,
+						isSolved: true,
+						solvedAt: found.dates?.[titleSlug],
+					}))
 				)
 			);
 		} catch {
