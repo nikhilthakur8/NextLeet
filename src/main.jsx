@@ -27,7 +27,6 @@ import { UserLayout } from "./Layouts/UserLayout.jsx";
 import { Toaster } from "./components/ui/sonner.jsx";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { UserContextProvider } from "./context/UserContextProvider.jsx";
-import { Profile } from "./Pages/Profile.jsx";
 import { TermsOfService } from "./Pages/TermsOfService.jsx";
 import { QuestionRedirect } from "./Pages/QuestionRedirect.jsx";
 import { Analytics } from "@vercel/analytics/react";
@@ -49,6 +48,13 @@ const QuestionInsights = lazy(() =>
 	import("./Pages/Insights/QuestionInsights.jsx")
 );
 const LeetCodeSync = lazy(() => import("./Pages/Docs/LeetCodeSync.jsx"));
+const SettingsLayout = lazy(() =>
+	import("./Pages/Settings/SettingsLayout.jsx")
+);
+const ProgressPage = lazy(() => import("./Pages/Settings/ProgressPage.jsx"));
+const AccountPage = lazy(() => import("./Pages/Settings/AccountPage.jsx"));
+const PlanPage = lazy(() => import("./Pages/Settings/PlanPage.jsx"));
+const LeetCodePage = lazy(() => import("./Pages/Settings/LeetCodePage.jsx"));
 const Buddy = lazy(() => import("./Pages/Buddy/Buddy.jsx"));
 const RegisterBuddy = lazy(() => import("./Pages/Buddy/RegisterBuddy.jsx"));
 
@@ -60,7 +66,17 @@ const router = createBrowserRouter(
 				<Route index element={<Home />} />
 				<Route path="/search/sheet" element={<SearchSheet />} />
 				<Route element={<UserLayout />}>
-					<Route path="/profile" element={<Profile />} />
+					<Route path="/settings" element={<SettingsLayout />}>
+						<Route index element={<Navigate to="progress" replace />} />
+						<Route path="progress" element={<ProgressPage />} />
+						<Route path="account" element={<AccountPage />} />
+						<Route path="plan" element={<PlanPage />} />
+						<Route path="leetcode" element={<LeetCodePage />} />
+					</Route>
+					<Route
+						path="/profile"
+						element={<Navigate to="/settings" replace />}
+					/>
 					<Route path="/find-buddy" element={<Buddy />} />
 					<Route path="/register-buddy" element={<RegisterBuddy />} />
 				</Route>

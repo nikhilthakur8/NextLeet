@@ -52,8 +52,8 @@ export function NavBarNew() {
 	];
 	const mobileItems = [
 		{
-			name: "Profile",
-			link: "/profile",
+			name: "Settings",
+			link: "/settings",
 		},
 		{
 			name: "Learn",
@@ -100,7 +100,8 @@ export function NavBarNew() {
 						)}
 						{userData ? (
 							<Link
-								to="/profile"
+								to="/settings"
+								aria-label="Settings"
 								className={`cursor-pointer shrink-0 ring-2 ring-offset-1 ring-offset-gray-900 ${
 									userData?.subscription
 										? isSubscriptionActive

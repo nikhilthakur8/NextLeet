@@ -34,24 +34,36 @@ const DifficultyProgress = ({ name, text, progress }) => (
 	</li>
 );
 
-export const ProgressCard = ({ progress }) => {
+export const ProgressCard = ({ progress, isWide }) => {
 	if (!progress)
 		return (
-			<Skeleton className="h-44 rounded-xl bg-neutral-900 sm:h-28 lg:h-80" />
+			<Skeleton className={cn(
+					"h-44 rounded-xl bg-neutral-900 sm:h-28",
+					!isWide && "lg:h-80"
+				)} />
 		);
 
 	const percent = toPercent(progress);
 	return (
 		<section
 			aria-label="Your progress"
-			className="flex flex-col gap-5 rounded-xl border border-neutral-800 bg-neutral-950 p-5 sm:flex-row sm:items-center sm:gap-8 lg:flex-col lg:items-stretch lg:gap-6"
+			className={cn(
+				"flex flex-col gap-5 rounded-xl border border-neutral-800 bg-neutral-950 p-5 sm:flex-row sm:items-center sm:gap-8",
+				!isWide && "lg:flex-col lg:items-stretch lg:gap-6"
+			)}
 		>
-			<div className="flex items-center gap-4 lg:flex-col lg:text-center">
+			<div className={cn(
+					"flex items-center gap-4",
+					!isWide && "lg:flex-col lg:text-center"
+				)}>
 				<AnimatedCircularProgressBar
 					value={percent}
 					gaugePrimaryColor={RING_COLOR}
 					gaugeSecondaryColor={RING_TRACK_COLOR}
-					className="size-14 shrink-0 text-xs text-neutral-100 lg:size-28 lg:text-xl"
+					className={cn(
+						"size-14 shrink-0 text-xs text-neutral-100",
+						!isWide && "lg:size-28 lg:text-xl"
+					)}
 				>
 					{formatPercent(percent)}
 				</AnimatedCircularProgressBar>
@@ -63,7 +75,7 @@ export const ProgressCard = ({ progress }) => {
 					</p>
 				</div>
 			</div>
-			<ul className="flex flex-1 gap-5 lg:flex-col lg:gap-4">
+			<ul className={cn("flex flex-1 gap-5", !isWide && "lg:flex-col lg:gap-4")}>
 				{DIFFICULTIES.map(({ name, text }) => (
 					<DifficultyProgress
 						key={name}
