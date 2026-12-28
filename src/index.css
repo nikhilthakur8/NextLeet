@@ -50,20 +50,6 @@ html body[data-scroll-locked]:not([data-scroll-no-lock]) {
 	animation: scroll 30s linear infinite;
 }
 
-@keyframes spin3d {
-	0% {
-		transform: rotateY(0deg);
-	}
-	100% {
-		transform: rotateY(360deg);
-	}
-}
-
-.spin-3d {
-	animation: spin3d 4s linear infinite;
-	transform-style: preserve-3d;
-}
-
 [data-radix-popper-content-wrapper]:has(> [data-slot="animated-tooltip"]) {
 	pointer-events: none;
 }
