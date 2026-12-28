@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Lightbulb } from "lucide-react";
+import { IconMessageCircleFilled } from "@tabler/icons-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { sendFeatureRequest } from "../../api/featureRequests";
 import { useUserContext } from "../../context/context";
+import { cn } from "../../service/utils";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Input } from "../ui/text-input";
@@ -11,6 +13,7 @@ import { Textarea } from "../ui/textarea";
 import { FloatingButton } from "./FloatingButton";
 
 const EMPTY = { title: "", description: "" };
+const ICON_STYLE = "absolute size-6 transition duration-200 motion-reduce:transition-none";
 const FIELD_STYLE =
 	"rounded-lg border-neutral-800 bg-neutral-900 text-neutral-100 placeholder:text-neutral-500 focus-visible:border-neutral-500 focus-visible:ring-0 dark:bg-neutral-900";
 
@@ -41,12 +44,22 @@ export const FeatureRequestButton = () => {
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<FloatingButton label="Request a feature" icon={Lightbulb} />
+				<FloatingButton
+					label="Suggest a feature"
+					className="relative size-12 bg-yellow-400 text-black shadow-lg shadow-black/50 hover:bg-yellow-300"
+				>
+					<IconMessageCircleFilled
+						className={cn(ICON_STYLE, open && "scale-50 rotate-90 opacity-0")}
+					/>
+					<X
+						className={cn(ICON_STYLE, !open && "scale-50 -rotate-90 opacity-0")}
+					/>
+				</FloatingButton>
 			</PopoverTrigger>
 			<PopoverContent
 				side="top"
 				align="end"
-				sideOffset={10}
+				sideOffset={12}
 				className="w-80 max-w-[calc(100vw-2.5rem)] rounded-xl border-neutral-800 bg-neutral-950 p-5 text-neutral-300"
 			>
 				<h2 className="text-lg font-semibold text-neutral-100">

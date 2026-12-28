@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { cn } from "../../service/utils";
 import { FloatingButton } from "./FloatingButton";
 
 const scrollToTop = () => {
@@ -22,9 +23,13 @@ export const ScrollToTop = () => {
 	return (
 		<FloatingButton
 			label="Back to top"
-			icon={ArrowUp}
 			onClick={scrollToTop}
-			className={isVisible ? undefined : "invisible translate-y-2 opacity-0"}
-		/>
+			className={cn(
+				"size-10 bg-white/10 text-neutral-200 backdrop-blur-md hover:bg-white/20 hover:text-white",
+				!isVisible && "invisible translate-y-2 opacity-0"
+			)}
+		>
+			<ArrowUp className="size-5" />
+		</FloatingButton>
 	);
 };
