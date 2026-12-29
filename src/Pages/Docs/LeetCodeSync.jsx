@@ -1,19 +1,15 @@
 import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { CopyCode } from "../../components/LeetCodeSync/CopyCode";
-import { DownloadSetup } from "../../components/LeetCodeSync/DownloadSetup";
 import { ImportCard } from "../../components/LeetCodeSync/ImportCard";
 import { Button } from "../../components/ui/button";
 
+const STORE_URL =
+	"https://chromewebstore.google.com/detail/nextleet-sync-for-leetcod/efnlcfoemeonbhglejgmlmaompgelenb";
 const NOTES = [
 	"The extension reads your solved list only when you click Import. It never sees your password.",
 	"Importing only adds ticks. It never removes one, so you can run it again any time.",
 	"It works in Chrome, Edge and Brave on a computer.",
 ];
-
-const Key = ({ children }) => (
-	<span className="font-medium text-neutral-100">{children}</span>
-);
 
 const Step = ({ number, title, children }) => (
 	<li className="flex gap-4">
@@ -55,32 +51,17 @@ export default function LeetCodeSync() {
 				Every question you solved on LeetCode gets ticked on your company sheets.
 			</p>
 			<ol className="mt-10 space-y-8">
-				<Step number={1} title="Download the extension">
-					<DownloadSetup />
+				<Step number={1} title="Add the extension">
+					<p>Install it from the Chrome Web Store, then refresh this page.</p>
+					<OutsideLink href={STORE_URL}>Add to Chrome</OutsideLink>
 				</Step>
-				<Step number={2} title="Add it to Chrome">
-					<ol className="list-decimal space-y-2 pl-5">
-						<li>
-							Paste <CopyCode text="chrome://extensions" /> in the address bar.
-						</li>
-						<li>
-							Turn on <Key>Developer mode</Key> at the top right.
-						</li>
-						<li>
-							Click <Key>Load unpacked</Key> and choose the folder you downloaded.
-						</li>
-					</ol>
-					<p className="mt-2 text-sm">
-						Keep the folder, because Chrome runs the extension from it.
-					</p>
-				</Step>
-				<Step number={3} title="Sign in to LeetCode">
+				<Step number={2} title="Sign in to LeetCode">
 					<p>Use this same browser.</p>
 					<OutsideLink href="https://leetcode.com/accounts/login/">
 						Open LeetCode
 					</OutsideLink>
 				</Step>
-				<Step number={4} title="Import your solved questions">
+				<Step number={3} title="Import your solved questions">
 					<p className="mb-3">We show you what we found before saving it.</p>
 					<ImportCard />
 				</Step>
