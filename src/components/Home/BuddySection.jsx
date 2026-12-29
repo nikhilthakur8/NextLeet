@@ -64,7 +64,7 @@ const BuddyCard = ({ buddy }) => {
 							src={logo}
 							alt={company}
 							loading="lazy"
-							className="size-6 rounded-md"
+							className="size-6 rounded-md bg-white"
 						/>
 					)
 				)}

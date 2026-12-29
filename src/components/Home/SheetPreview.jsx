@@ -21,7 +21,7 @@ export const SheetPreview = ({ company }) => (
 		className="block rounded-xl bg-neutral-950 p-4 text-left md:rounded-2xl md:p-7"
 	>
 		<div className="flex items-center gap-4">
-			<img src={company.logo} alt="" className="size-11 rounded-lg md:size-14" />
+			<img src={company.logo} alt="" className="size-11 rounded-lg bg-white md:size-14" />
 			<div>
 				<p className="text-lg font-semibold text-neutral-100 md:text-xl">{company.name}</p>
 				<p className="text-sm text-neutral-400">

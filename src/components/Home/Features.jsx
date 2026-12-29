@@ -28,7 +28,7 @@ const InsightsHeader = () => (
 					src={logo}
 					alt=""
 					loading="lazy"
-					className="size-10 rounded-full border-2 border-neutral-950"
+					className="size-10 rounded-full border-2 border-neutral-950 bg-white"
 				/>
 			))}
 		</div>

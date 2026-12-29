@@ -1,5 +1,5 @@
 const logo = (domain) =>
-	`https://img.logo.dev/${domain}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ`;
+	`https://img.logo.dev/${domain}?token=pk_SZwSrcK7RbqFRDZt3Pe2yQ&format=png`;
 
 export const COMPANIES = [
 	{ name: "Google", slug: "google", logo: logo("google.com"), problems: 2280 },
