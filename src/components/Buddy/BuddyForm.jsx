@@ -27,6 +27,7 @@ const INTRO_MAX = 200;
 const BAD_CONTACT =
 	"Use a Telegram, Discord, X, LinkedIn or Instagram profile link, like t.me/yourname.";
 const NOT_FOUND = "Couldn't find that username on LeetCode.";
+const HAS_SPACES = "A LeetCode username can't have spaces.";
 const EMPTY_STATS = { easySolved: 0, mediumSolved: 0, hardSolved: 0 };
 const SOCIALS = [
 	{ key: "github", label: "GitHub", placeholder: "github.com/you" },
@@ -72,6 +73,10 @@ export const BuddyForm = ({ profile }) => {
 		const username = toUsername(getValues("username"));
 		if (!username) {
 			setError("username", { message: "Enter your LeetCode username." });
+			return null;
+		}
+		if (/\s/.test(username)) {
+			setError("username", { message: HAS_SPACES }, { shouldFocus: true });
 			return null;
 		}
 		setFinding(true);
