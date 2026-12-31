@@ -7,7 +7,7 @@ import { PricingSection } from "./PricingSection";
 
 export const Home = () => {
 	useEffect(() => {
-		document.title = "NextLeet | Home";
+		document.title = "NextLeet: Company-Wise LeetCode Questions";
 		window.scrollTo(0, 0);
 	}, []);
 
